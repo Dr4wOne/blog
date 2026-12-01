@@ -3,7 +3,7 @@ updated: 2026-12-08
 published: 2026-12-08
 issue: 12
 slug: gta6-npc-brain
-title: "GTA 6 by the numbers: $3.79 billion in a day, a budget nobody publishes, and the AI in every stranger"
+title: "GTA 6 by the numbers"
 summary: "GTA 6 sold $3.79 billion at retail on day one, by Rockstar's estimate. What it cost, who built it, what the stack is, what the AI really does, and a working NPC brain in Java. Every claim labelled: confirmed, reported, estimate, patent or rumour."
 tags: [ai, games, java]
 draft: false
@@ -27,17 +27,17 @@ This issue goes through each layer, the money, the team, the stack and the AI, a
 > |---|---|---|
 > | Day-one retail sales of $3.79 billion; 32.5 million units sold before launch | **CONFIRMED** (company estimate) | Rockstar[^1] |
 > | Take-Two expects $8.0 to $8.2 billion net bookings for the year to March 2027 | **CONFIRMED** | Take-Two[^3] |
-> | GTA 6 cost $1 to $3.4 billion to make | **ESTIMATE** (several outsiders, no company figure) |[^5][^6] |
+> | GTA 6 cost $1 to $3.4 billion to make | **ESTIMATE** (several outsiders, no company figure) |[^5] and [^6] |
 > | It did not cost more than $1.5 billion | **REPORTED** (Rockstar to Bloomberg, no number given) |[^7] |
 > | 4,711 staff across 12 offices by August 2026 | **REPORTED** (Bloomberg) |[^9] |
 > | Over 600,000 animations; a Los Angeles team for NPCs | **CONFIRMED** | Rockstar to the NYT[^12] |
 > | Zero generative AI in GTA 6 | **CONFIRMED** (Take-Two's CEO) |[^19] |
 > | The engine is RAGE, with ray tracing | **REPORTED** (an engineer's profile, later edited) |[^17] |
-> | NPC navigation and locomotion patents | **PATENT** (no game named; not confirmed in GTA VI) |[^18][^22] |
-> | NPCs run on machine learning; time-based daily routines; a fully rebuilt engine | **RUMOUR** |[^24][^25] |
+> | NPC navigation and locomotion patents | **PATENT** (no game named; not confirmed in GTA VI) |[^18] and [^22] |
+> | NPCs run on machine learning; time-based daily routines; a fully rebuilt engine | **RUMOUR** |[^24] and [^25] |
 > | How NPCs decide; how long they remember you | **not published** |[^24] |
 
-## 1. The money: one day, two numbers
+## The money: one day, two numbers
 
 **Day one.** On 20 November 2026, Rockstar announced that GTA VI's "day one retail sales* reached $3.79 billion, setting a new record for entertainment across any medium." The asterisk matters: the figure is "based on company estimates through end of day November 19th worldwide."[^1] The same release says the game "sold 32.5 million units pre-release, a new record across all platforms."[^1]
 
@@ -54,34 +54,30 @@ Both numbers are true. Only the second one is close to what Take-Two itself take
 
 **The year.** Take-Two's guidance for fiscal 2027 (the year to 31 March 2027) is net bookings of $8.0 to $8.2 billion, which it "reiterates" in its 9 November release.[^3]
 
-**Lifetime: estimates only.** Nobody can know yet what the game will earn in total. Named forecasts:
+**Lifetime: estimates only.** Nobody can know yet what the game will earn in total. Named forecasts, all labelled ESTIMATE:
 
-| Forecast | Who | Label |
-|---|---|---|
-| $10 billion lifetime, plus $500 million a year from GTA Online | Michael Pachter, Wedbush (Aug 2025)[^5] | ESTIMATE |
-| $7.6 billion in revenue within 60 days of launch | Josh Chapman, Konvoy[^6] | ESTIMATE |
-| $3.3 billion to over $5 billion in launch week | Newzoo (Jul 2026)[^8] | ESTIMATE |
+- **$10 billion lifetime, plus $500 million a year from GTA Online**: Michael Pachter, Wedbush (Aug 2025)[^5]
+- **$7.6 billion in revenue within 60 days of launch**: Josh Chapman, Konvoy[^6]
+- **$3.3 billion to over $5 billion in launch week**: Newzoo (Jul 2026)[^8]
 
 These are forecasts, not results. This is general information, not financial advice.
 
-## 2. The cost nobody publishes
+## The cost nobody publishes
 
 Rockstar and Take-Two have never published what GTA VI cost to make.[^7] Take-Two CEO Strauss Zelnick told Bloomberg in May: "Development costs have gone up and up." And: "That's a high-stakes game for big boys only," "And I'm cool with it."[^6]
 
-So outsiders filled the gap:
+So outsiders filled the gap. All of these are ESTIMATE:
 
-| Estimate | Who | Label |
-|---|---|---|
-| $1 to $1.5 billion | anonymous analysts quoted by Business Insider[^6] | ESTIMATE |
-| over $1.5 billion, apparently including marketing | Michael Pachter, Wedbush[^5] | ESTIMATE |
-| $2 billion | Josh Chapman, Konvoy[^6] | ESTIMATE |
-| $3.4 billion, counting preproduction and six years of payroll | Dan Dawkins, GTA 6 O'Clock newsletter[^6] | ESTIMATE |
+- **$1 to $1.5 billion**: anonymous analysts quoted by Business Insider[^6]
+- **over $1.5 billion, apparently including marketing**: Michael Pachter, Wedbush[^5]
+- **$2 billion**: Josh Chapman, Konvoy[^6]
+- **$3.4 billion, counting preproduction and six years of payroll**: Dan Dawkins, GTA 6 O'Clock newsletter[^6]
 
 Then Rockstar pushed back, a little. In an October Bloomberg feature by Jason Schreier, Rockstar's head of publishing Jennifer Kolbe "shot down the rumor that the game would surpass $1.5 billion", without giving a number.[^7]
 
 **The number that doesn't fit.** Rockstar North, the Edinburgh studio, files accounts in the UK. A Redditor added up its filed staff costs from FY2019–20 to FY2024–25 and got £2,143,696,912, as reported by Wccftech.[^10] That is one of twelve offices. It is not GTA VI's budget: the same staff also support GTA Online and other work.[^10] How that sits next to "not more than $1.5 billion", we cannot tell you. A budget can be counted in many ways (which studios, which years, which costs), and Rockstar has not said which way it counts.
 
-## 3. The team: 4,711 people and a studio for pedestrians
+## The team: 4,711 people and a studio for pedestrians
 
 Bloomberg counted the people. Rockstar had 2,441 staff when Red Dead Redemption 2 shipped in 2018, and 4,711 across 12 offices by August 2026.[^9] (Summaries of the Bloomberg feature say "studios" or "offices"; we could not open the original.) Rockstar North in Edinburgh leads; other offices include San Diego, Toronto, New England, Lincoln, Leeds, London, Dundee, Sydney and Bengaluru (Rockstar India).[^10]
 
@@ -89,16 +85,16 @@ One office was built for this game. Rockstar "built a new team of writers, direc
 
 **Who runs it.**
 
-- **Sam Houser** co-founded Rockstar in 1998 and leads it as president.[^1][^13]
+- **Sam Houser** co-founded Rockstar in 1998 and leads it as president.[^1] [^13]
 - **Dan Houser**, his brother, co-founder and the series' long-time writer, left on 11 March 2020 after an "extended break" that began in spring 2019. Take-Two: "We are extremely grateful for his contributions."[^13]
-- **Rob Nelson** and **Aaron Garbut** co-head Rockstar North.[^11][^7]
+- **Rob Nelson** and **Aaron Garbut** co-head Rockstar North.[^11] [^7]
 - **Jennifer Kolbe** is head of publishing.[^7]
 
 **The hours.** After Red Dead Redemption 2, Rockstar faced reports of crunch. Kolbe told Bloomberg the leads said "We're not doing it again like this", and: "We're not going to finish this game by crunching." She also admits: "It's not been perfect." And she knows that if she declared nobody crunched, "someone is going to say, 'I did.'"[^14]
 
 **The dispute.** In late 2025 Rockstar fired 31 employees. Take-Two called it "gross misconduct, and for no other reason"; Rockstar said they had been "distributing and discussing confidential information in a public forum." The IWGB union called it "plain and simple union busting" and filed legal claims.[^15] We have not seen a reported outcome, so we give both sides' words and nothing more.
 
-## 4. The stack, from the bottom
+## The stack, from the bottom
 
 ```text
   How NPCs decide                 NOT PUBLISHED
@@ -110,7 +106,7 @@ One office was built for this game. Rockstar "built a new team of writers, direc
   PS5 · Xbox Series X|S           CONFIRMED  (no PC version announced)
 ```
 
-**Hardware.** GTA VI came out on PlayStation 5 and Xbox Series X|S.[^23] A PC version had not been announced as of October 2026.[^9][^16]
+**Hardware.** GTA VI came out on PlayStation 5 and Xbox Series X|S.[^23] A PC version had not been announced as of October 2026.[^9] [^16]
 
 **Engine.** Rockstar has not published an engine statement for GTA VI. In 2024, a Rockstar principal engine programmer's LinkedIn profile described work on the "core engine of Rockstar's in-house RAGE engine", including ray tracing and "procedural generation for objects and game environments". The profile was later edited to remove those words.[^17] So: RAGE and ray tracing are **reported**, not confirmed.
 
@@ -129,7 +125,7 @@ Neither patent names a game, and neither is confirmed in GTA VI: they may, or ma
 
 **Animations.** Rockstar told The New York Times the game "has well over 600,000 animations, compared with 55,000 in Grand Theft Auto V and 300,000 in Red Dead Redemption 2."[^12]
 
-## 5. The AI: zero generative, still AI
+## The AI: zero generative, still AI
 
 In February 2026, Take-Two's CEO said: "Specifically with regards to GTA 6, Generative AI has zero part in what Rockstar Games is building."[^19] In the same interview: "This company's products have always been built with machine learning and artificial intelligence."[^19]
 
@@ -186,7 +182,7 @@ Raise every NPC's aggression by 0.3 (capped at 1.0). Nothing else changes:
 
 One number flipped the crowd: FIGHT goes from 252 to 564. That is the strength of utility AI (you tune a whole district with one number) and its risk (one badly shaped curve and everyone throws punches). The weights are mine, picked by hand; nothing is learned. A common technique. Not Rockstar's code.
 
-## 6. Records, a leak and a price
+## Records, a leak and a price
 
 - **Trailer 1** (December 2023): 90,421,491 YouTube views in its first 24 hours, the Guinness World Record for the "most viewed videogame reveal on YouTube in 24 hours".[^27]
 - **Trailer 2** (May 2025): "over 475 million views across all platforms in its first day", according to Rockstar, against 365 million for the Deadpool & Wolverine trailer.[^28]
@@ -195,7 +191,7 @@ One number flipped the crowd: FIGHT goes from 252 to 564. That is the strength o
 - **Price.** The standard edition is $79.99 in the US; the Ultimate edition $99.99.[^9]
 - **Reviews.** Rockstar's launch release reports a Metacritic score of 99.[^1]
 
-## 7. What we don't know (rumour, labelled)
+## What we don't know (rumour, labelled)
 
 None of these is confirmed by Rockstar or Take-Two:
 
