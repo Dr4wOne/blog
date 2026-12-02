@@ -1,0 +1,230 @@
+---
+updated: 2026-12-08
+published: 2026-12-08
+issue: 12
+slug: gta6-npc-brain
+title: "GTA 6 by the numbers"
+summary: "GTA 6 sold $3.79 billion at retail on day one, by Rockstar's estimate. What it cost, who built it, what the stack is, what the AI really does, and a working NPC brain in Java. Every claim labelled: confirmed, reported, estimate, patent or rumour."
+tags: [ai, games, java]
+draft: false
+---
+
+import Aside from '../../../components/Aside.astro'
+
+<Aside title="In short">
+
+Rockstar sold the most and explained the least. The money is public: $3.79 billion at retail on day one, by its own estimate, and $8.0 to $8.2 billion in net bookings guided for the year. The cost is argued: estimates run from $1 billion to $3.4 billion, and Rockstar only says it was not over $1.5 billion. The team is big: 4,711 staff in 12 offices, with one office for pedestrians. And the AI, the part everyone talks about, is the least published. What we can show is how game AI usually works: six scores and a max, and one number that flips a crowd.
+
+</Aside>
+
+Rockstar says Grand Theft Auto VI sold an estimated $3.79 billion at retail on its first day.[^1] That is the most public number in this story. The cost to make it has never been published. Rockstar's 4,711 staff were counted by a reporter, not by the company. And the part everyone talks about, how the people on the street decide what to do, Rockstar has not explained at all.
+
+This issue goes through each layer, the money, the team, the stack and the AI, and stamps every claim with how we know it. At the end, there is a working NPC brain in Java, so you can see what "game AI" usually means.
+
+**What we know vs what is rumour**
+
+- Day-one retail sales of $3.79 billion; 32.5 million units sold before launch: **CONFIRMED** (company estimate). Source: Rockstar[^1]
+- Take-Two expects $8.0 to $8.2 billion net bookings for the year to March 2027: **CONFIRMED**. Source: Take-Two[^3]
+- GTA 6 cost $1 to $3.4 billion to make: **ESTIMATE** (several outsiders, no company figure).[^5] and [^6]
+- It did not cost more than $1.5 billion: **REPORTED** (Rockstar to Bloomberg, no number given).[^7]
+- 4,711 staff across 12 offices by August 2026: **REPORTED** (Bloomberg).[^9]
+- Over 600,000 animations; a Los Angeles team for NPCs: **CONFIRMED**. Source: Rockstar to the NYT[^12]
+- Zero generative AI in GTA 6: **CONFIRMED** (Take-Two's CEO).[^19]
+- The engine is RAGE, with ray tracing: **REPORTED** (an engineer's profile, later edited).[^17]
+- NPC navigation and locomotion patents: **PATENT** (no game named; not confirmed in GTA VI).[^18] and [^22]
+- NPCs run on machine learning; time-based daily routines; a fully rebuilt engine: **RUMOUR**.[^24] and [^25]
+- How NPCs decide; how long they remember you: **not published**.[^24]
+
+## The money: one day, two numbers
+
+**Day one.** On 20 November 2026, Rockstar announced that GTA VI's "day one retail sales* reached $3.79 billion, setting a new record for entertainment across any medium." The asterisk matters: the figure is "based on company estimates through end of day November 19th worldwide."[^1] The same release says the game "sold 32.5 million units pre-release, a new record across all platforms."[^1]
+
+**The 2013 comparison.** On 18 September 2013, Take-Two announced that GTA V had "first day sell-through of more than $800 million worldwide."[^2] Same company, same kind of number: GTA VI opened about 4.7 times bigger ($3,790M ÷ $800M = 4.74).
+
+**For scale.** Rockstar says GTA V "has sold-in nearly 235 million units", and the whole series "nearly 480 million units."[^1] *Sold in* means shipped to retailers, not copies played.
+
+**The puzzle.** Ten days before launch, Take-Two forecast net bookings of $3.35 to $3.5 billion for the whole October to December quarter.[^3] So did one day beat a quarter? No. The two numbers measure different things:
+
+- **Retail sales** are what players spent at the till or in the store.[^4] That money is split with stores and platform holders.
+- **Net bookings** are what Take-Two itself sells, to stores and through platforms.[^3]
+
+Both numbers are true. Only the second one is close to what Take-Two itself takes in, and we will see it when Take-Two reports the quarter.
+
+**The year.** Take-Two's guidance for fiscal 2027 (the year to 31 March 2027) is net bookings of $8.0 to $8.2 billion, which it "reiterates" in its 9 November release.[^3]
+
+**Lifetime: estimates only.** Nobody can know yet what the game will earn in total. Named forecasts, all labelled ESTIMATE:
+
+- **$10 billion lifetime, plus $500 million a year from GTA Online**: Michael Pachter, Wedbush (Aug 2025)[^5]
+- **$7.6 billion in revenue within 60 days of launch**: Josh Chapman, Konvoy[^6]
+- **$3.3 billion to over $5 billion in launch week**: Newzoo (Jul 2026)[^8]
+
+These are forecasts, not results. This is general information, not financial advice.
+
+## The cost nobody publishes
+
+Rockstar and Take-Two have never published what GTA VI cost to make.[^7] Take-Two CEO Strauss Zelnick told Bloomberg in May: "Development costs have gone up and up." And: "That's a high-stakes game for big boys only," "And I'm cool with it."[^6]
+
+So outsiders filled the gap. All of these are ESTIMATE:
+
+- **$1 to $1.5 billion**: anonymous analysts quoted by Business Insider[^6]
+- **over $1.5 billion, apparently including marketing**: Michael Pachter, Wedbush[^5]
+- **$2 billion**: Josh Chapman, Konvoy[^6]
+- **$3.4 billion, counting preproduction and six years of payroll**: Dan Dawkins, GTA 6 O'Clock newsletter[^6]
+
+Then Rockstar pushed back, a little. In an October Bloomberg feature by Jason Schreier, Rockstar's head of publishing Jennifer Kolbe "shot down the rumor that the game would surpass $1.5 billion", without giving a number.[^7]
+
+**The number that doesn't fit.** Rockstar North, the Edinburgh studio, files accounts in the UK. A Redditor added up its filed staff costs from FY2019–20 to FY2024–25 and got £2,143,696,912, as reported by Wccftech.[^10] That is one of twelve offices. It is not GTA VI's budget: the same staff also support GTA Online and other work.[^10] How that sits next to "not more than $1.5 billion", we cannot tell you. A budget can be counted in many ways (which studios, which years, which costs), and Rockstar has not said which way it counts.
+
+## The team: 4,711 people and a studio for pedestrians
+
+Bloomberg counted the people. Rockstar had 2,441 staff when Red Dead Redemption 2 shipped in 2018, and 4,711 across 12 offices by August 2026.[^9] (Summaries of the Bloomberg feature say "studios" or "offices"; we could not open the original.) Rockstar North in Edinburgh leads; other offices include San Diego, Toronto, New England, Lincoln, Leeds, London, Dundee, Sydney and Bengaluru (Rockstar India).[^10]
+
+One office was built for this game. Rockstar "built a new team of writers, directors and producers in Los Angeles" for its non-player characters, The New York Times reported,[^12] and Dazed described it as "dedicated almost solely" to the pedestrians.[^11] Art director Aaron Garbut told the NYT: "We art-directed each individual one of them."[^12]
+
+**Who runs it.**
+
+- **Sam Houser** co-founded Rockstar in 1998 and leads it as president.[^1] [^13]
+- **Dan Houser**, his brother, co-founder and the series' long-time writer, left on 11 March 2020 after an "extended break" that began in spring 2019. Take-Two: "We are extremely grateful for his contributions."[^13]
+- **Rob Nelson** and **Aaron Garbut** co-head Rockstar North.[^11] [^7]
+- **Jennifer Kolbe** is head of publishing.[^7]
+
+**The hours.** After Red Dead Redemption 2, Rockstar faced reports of crunch. Kolbe told Bloomberg the leads said "We're not doing it again like this", and: "We're not going to finish this game by crunching." She also admits: "It's not been perfect." And she knows that if she declared nobody crunched, "someone is going to say, 'I did.'"[^14]
+
+**The dispute.** In late 2025 Rockstar fired 31 employees. Take-Two called it "gross misconduct, and for no other reason"; Rockstar said they had been "distributing and discussing confidential information in a public forum." The IWGB union called it "plain and simple union busting" and filed legal claims.[^15] We have not seen a reported outcome, so we give both sides' words and nothing more.
+
+## The stack, from the bottom
+
+```text
+  How NPCs decide                 NOT PUBLISHED
+  600,000+ animations             CONFIRMED  (Rockstar to the NYT)
+  Locomotion: walk, run, stand    PATENT     (US 11,620,781, not confirmed in GTA VI)
+  NPC road navigation             PATENT     (US 11,071,916, not confirmed in GTA VI)
+  Ray tracing                     REPORTED   (an engineer's profile, later edited)
+  RAGE engine                     REPORTED   (Rockstar's in-house engine)
+  PS5 · Xbox Series X|S           CONFIRMED  (no PC version announced)
+```
+
+**Hardware.** GTA VI came out on PlayStation 5 and Xbox Series X|S.[^23] A PC version had not been announced as of October 2026.[^9] [^16]
+
+**Engine.** Rockstar has not published an engine statement for GTA VI. In 2024, a Rockstar principal engine programmer's LinkedIn profile described work on the "core engine of Rockstar's in-house RAGE engine", including ray tracing and "procedural generation for objects and game environments". The profile was later edited to remove those words.[^17] So: RAGE and ray tracing are **reported**, not confirmed.
+
+**Size.** Rockstar told Edge that the total land mass, Vice City and its surroundings, is "almost as big as the playable maps that GTA 4, 5, and Red Dead Redemption 2 boast… combined", and Garbut says the game has "an order of magnitude more interiors" than older GTA games.[^20]
+
+**Patent 1: traffic.** US 11,071,916 B2, "System and method for virtual navigation in a gaming environment", assigned to Take-Two, inventors David Hynd and Simon Parr, granted 27 July 2021.[^18] It is about "managing nodes and node graphs relating to non-player characters". Its main example is NPC cars on roads: every junction of a road network is a node in a detailed, low-level graph; the patent collapses it into a coarse graph and searches that one, where each coarse node "includes information for each junction that will match the underlying low-level graph to get the same results."[^18]
+
+```text
+low-level graph:   A ── j1 ── j3 ── j5 ── B          coarse graph:   [A j1 j2] ──── [j3 j4 j5 B]
+                    └── j2 ──┘ └── j4 ──┘
+```
+
+**Patent 2: movement.** US 11,620,781 B1, "System and method for virtual character locomotion", granted 4 April 2023.[^22] Each character has a blackboard, "a specialized and central location" where game systems share facts such as "the current weather, temperature, geolocation", or "whether the character is in water". Its examples read like a cast list: "Bob Normal," "Bob Injured," "Bob with a weapon".[^22]
+
+Neither patent names a game, and neither is confirmed in GTA VI: they may, or may not, be in it. A granted patent shows what a company invented, not what ships.
+
+**Animations.** Rockstar told The New York Times the game "has well over 600,000 animations, compared with 55,000 in Grand Theft Auto V and 300,000 in Red Dead Redemption 2."[^12]
+
+## The AI: zero generative, still AI
+
+In February 2026, Take-Two's CEO said: "Specifically with regards to GTA 6, Generative AI has zero part in what Rockstar Games is building."[^19] In the same interview: "This company's products have always been built with machine learning and artificial intelligence."[^19]
+
+Both are true, because those are two different things:
+
+- **Generative AI** is a trained model that produces new content: text, images, voices.
+- **Game AI** is hand-written code that picks what a character does next. It has been in games for decades; behaviour trees "have become somewhat of a standard in the industry."[^21]
+
+Rob Nelson of Rockstar North framed the design question in Edge: "How many people are going to go for a weapon?"[^26] Rockstar has not published how its NPCs answer it. So here is the textbook version, called **utility AI**: every action gets a score from 0 to 1, and the highest wins.[^21]
+
+```java
+// simplified excerpt from code/NpcBrain.java (memory term removed)
+double danger = e.seesGun() ? closeness(e) : 0;   // 0.73 at 8 m
+s.put(Action.FLEE,        danger * n.fear());
+s.put(Action.COMPLY,      danger * danger * (1 - n.aggression()) * 0.8);
+s.put(Action.FIGHT,       danger * n.aggression() * n.aggression());
+s.put(Action.CALL_POLICE, danger * (1 - n.fear()) * (1 - n.aggression()) * 0.9);
+s.put(Action.FILM_IT,     n.curiosity() * (1 - n.fear()) * (1 - danger * 0.5));
+s.put(Action.IGNORE,      0.15 * (1 - danger));
+```
+
+One NPC (aggression 0.55, fear 0.40, curiosity 0.30), a gun at 8 m:
+
+```text
+  danger 0.73 ─┐                ┌─ FLEE         0.293  ← top score
+  fear   0.40 ─┤                ├─ FIGHT        0.222
+  aggr.  0.55 ─┼──► score each ─┼─ COMPLY       0.194
+  curio. 0.30 ─┘      action    ├─ CALL_POLICE  0.178
+                                ├─ FILM_IT      0.114
+                                └─ IGNORE       0.040
+```
+
+Now 1,000 NPCs with random personalities (seed 42), the same gun:
+
+```text
+  FLEE          472
+  COMPLY         55
+  FIGHT         252
+  CALL_POLICE   129
+  FILM_IT        92
+  IGNORE          0
+```
+
+Raise every NPC's aggression by 0.3 (capped at 1.0). Nothing else changes:
+
+```text
+  FLEE          318
+  COMPLY          0
+  FIGHT         564
+  CALL_POLICE    43
+  FILM_IT        75
+  IGNORE          0
+```
+
+One number flipped the crowd: FIGHT goes from 252 to 564. That is the strength of utility AI (you tune a whole district with one number) and its risk (one badly shaped curve and everyone throws punches). The weights are mine, picked by hand; nothing is learned. A common technique. Not Rockstar's code.
+
+## Records, a leak and a price
+
+- **Trailer 1** (December 2023): 90,421,491 YouTube views in its first 24 hours, the Guinness World Record for the "most viewed videogame reveal on YouTube in 24 hours".[^27]
+- **Trailer 2** (May 2025): "over 475 million views across all platforms in its first day", according to Rockstar, against 365 million for the Deadpool & Wolverine trailer.[^28]
+- **The 2022 leak.** In September 2022, Rockstar said: "We recently suffered a network intrusion in which an unauthorized third party illegally accessed and downloaded confidential information from our systems, including early development footage for the next Grand Theft Auto." Later in the statement: "Our work on the next Grand Theft Auto game will continue as planned."[^29] Four years later, it shipped.
+- **Two delays.** The first target was fall 2025. In May 2025 it moved to 26 May 2026; on 6 November 2025 it moved again, to 19 November 2026, so that "these extra months will allow us to finish the game with the level of polish you have come to expect and deserve."[^16] That date held, 13 years after GTA V.
+- **Price.** The standard edition is $79.99 in the US; the Ultimate edition $99.99.[^9]
+- **Reviews.** Rockstar's launch release reports a Metacritic score of 99.[^1]
+
+## What we don't know (rumour, labelled)
+
+None of these is confirmed by Rockstar or Take-Two:
+
+- **RUMOUR:** NPCs follow time-based routines that change with the time of day, the place and in-game events. The source is an unverified leak.[^24] How long NPCs remember the player has not been stated.[^24]
+- **RUMOUR:** machine learning decides what NPCs do. Rockstar hasn't published how its decision system works.[^24] It has only said, through Edge, that pedestrians have traits such as "temperament, aggression" that shape their reactions.[^26]
+- **RUMOUR:** the engine is a fully rebuilt RAGE. A Kotaku report citing an anonymous source, summarised by GamesRadar+, calls it an expansion of the Red Dead Redemption 2 engine.[^25]
+
+---
+
+[^1]: Rockstar Games / Take-Two, "Grand Theft Auto VI Shatters Entertainment Box Office Records with $3.79 Billion in Day One Retail Sales", Business Wire, 20 Nov 2026. https://www.businesswire.com/news/home/20261120446139/en/Grand-Theft-Auto-VI-Shatters-Entertainment-Box-Office-Records-with-$3.79-Billion-in-Day-One-Retail-Sales (text read at https://www.financialcontent.com/article/bizwire-2026-11-20-grand-theft-auto-vi-shatters-entertainment-box-office-records-with-379-billion-in-day-one-retail-sales)
+[^2]: Take-Two Interactive, "Grand Theft Auto V Retail Sales Exceed $800 Million Worldwide During First Day of Launch", 18 Sep 2013 (SEC exhibit 99.1). https://www.sec.gov/Archives/edgar/data/0000946581/000110465913070819/a13-20938_1ex99d1.htm
+[^3]: Take-Two Interactive, "Reports Results for Fiscal Second Quarter 2027", 9 Nov 2026 (SEC 8-K). https://www.sec.gov/Archives/edgar/data/0000946581/000162828026072175/ttwo2q27earningsrelease.htm
+[^4]: The Escapist, "Take-Two Estimates GTA VI Hit $3.79 Billion in Day-One Retail Sales", Nov 2026. https://www.escapistmagazine.com/take-two-estimates-gta-vi-hit-3-79-billion-in-day-one-retail-sales/
+[^5]: GamesRadar+, on Michael Pachter (Wedbush) and Louise Wooldridge (Ampere) via The Telegraph, 4 Aug 2025. https://www.gamesradar.com/games/grand-theft-auto/analyst-says-i-expect-a-usd100-price-point-for-gta-6-estimates-rockstars-development-cost-is-over-usd1-5-billion-and-predicts-it-will-earn-usd10-billion-lifetime-and-another-usd500-million-annually-from-gta-online
+[^6]: Ted Litchfield, PC Gamer, 8 May 2026 (Zelnick to Bloomberg; Business Insider, Konvoy and Dan Dawkins estimates). https://www.pcgamer.com/games/grand-theft-auto/gta-6s-multi-billion-dollar-budget-is-a-high-stakes-game-for-big-boys-only-take-two-boss-says-but-hes-cool-with-it/
+[^7]: GamesRadar+, on Jennifer Kolbe to Bloomberg's Jason Schreier, 14 Oct 2026. https://www.gamesradar.com/games/grand-theft-auto/rockstar-still-wont-reveal-the-cost-of-gta-6-development-but-its-definitely-not-the-previously-rumored-usd1-5-billion/
+[^8]: Hilbert Hagedoorn, Guru3D, on Newzoo's forecast, 17 Jul 2026. https://www.guru3d.com/story/gta-6-forecast-indicates-between-billion-and-billion-in-launch-sales/
+[^9]: Anton Kratiuk, gagadget, summarising Bloomberg (Jason Schreier), 14 Oct 2026. https://gagadget.com/en/730060-inside-the-making-of-gta-vi-rockstars-1-billion-journey-to-create-a-groundbreaking-open-world-game/
+[^10]: Alessio Palumbo, Wccftech, 1 Apr 2026 (Rockstar North staff costs from UK filings, summed by a Redditor; office list). https://wccftech.com/gta-6-developer-spent-nearly-3-billion-staff-costs-alone/
+[^11]: Austin Wood, GamesRadar+, on Dazed's Rockstar interviews, 26 Aug 2026. https://www.gamesradar.com/games/grand-theft-auto/for-gta-6-rockstar-has-more-than-doubled-in-size-since-red-dead-redemption-2-and-has-an-entire-los-angeles-branch-dedicated-to-realistic-npcs/
+[^12]: Christopher Byrd, "The Grand Ambitions of Grand Theft Auto VI", The New York Times, 27 Aug 2026; republished by The Nightly, 9 Sep 2026. https://thenightly.com.au/culture/new-york-times-the-grand-ambitions-of-long-awaited-sixth-instalment-of-cultural-phenomenon-grand-theft-auto-c-22800811
+[^13]: Andy Robinson, VGC, "Rockstar Games co-founder Dan Houser to leave GTA studio", 4 Feb 2020. https://www.videogameschronicle.com/news/rockstar-games-co-founder-dan-houser-to-leave-gta-studio/
+[^14]: GamesRadar+, on Jennifer Kolbe to Bloomberg about crunch, 14 Oct 2026. https://www.gamesradar.com/games/grand-theft-auto/rockstar-vowed-gta-6-wouldnt-be-finished-by-crunching-after-red-dead-redemption-2s-tough-development-says-publishing-lead-i-think-we-did-things-differently-and-im-proud-of-that/
+[^15]: GamesRadar+, on the IWGB's legal claims, 12 Nov 2025. https://www.gamesradar.com/games/grand-theft-auto/delay-game-disappoint-fans-all-in-a-weeks-work-for-rockstar-labor-group-issues-legal-claims-against-gta-6-dev-rockstar-for-simple-union-busting-after-firing-31-staff
+[^16]: PC Gamer, "Grand Theft Auto 6 is delayed to November", 6 Nov 2025. https://www.pcgamer.com/games/action/grand-theft-auto-6-is-delayed-to-november-these-extra-months-will-allow-us-to-finish-the-game-with-the-level-of-polish-you-have-come-to-expect-and-deserve
+[^17]: GamesRadar+, on a Rockstar engine programmer's LinkedIn profile, 26 Nov 2024. https://www.gamesradar.com/games/grand-theft-auto/gta-6-dev-teases-integration-of-cutting-edge-technologies-and-procedural-generation-for-objects-and-environments-in-rockstars-upcoming-open-world
+[^18]: US 11,071,916 B2, "System and method for virtual navigation in a gaming environment", Take Two Interactive Software Inc, priority 24 Apr 2019, granted 27 Jul 2021. https://patents.google.com/patent/US11071916B2/en
+[^19]: Jon Hicks, GamesIndustry.biz, interview with Strauss Zelnick, 3 Feb 2026. https://www.gamesindustry.biz/strauss-zelnick-generative-ai-has-zero-part-in-what-rockstar-games-is-building-with-gta-6
+[^20]: GamesRadar+, on Rockstar's Edge cover story (map size), 30 Oct 2026. https://gamesradar.com/games/grand-theft-auto/gta-6-map-size-is-so-big-it-rivals-gta-4-gta-5-and-red-dead-redemption-2s-combined-and-rockstar-devs-are-still-discovering-places-theyve-never-seen
+[^21]: Bill Merrill, "Building Utility Decisions into Your Existing Behavior Tree", Game AI Pro ch. 10 (2013), http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter10_Building_Utility_Decisions_into_Your_Existing_Behavior_Tree.pdf ; David "Rez" Graham, "An Introduction to Utility Theory", Game AI Pro ch. 9 (2013), http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter09_An_Introduction_to_Utility_Theory.pdf
+[^22]: US 11,620,781 B1, "System and method for virtual character locomotion", Take Two Interactive Software Inc, filed 23 Oct 2020, granted 4 Apr 2023. https://patents.google.com/patent/US11620781
+[^23]: Rockstar Games, "Rockstar Games Announces Grand Theft Auto VI Now Available", Business Wire, 19 Nov 2026. https://www.businesswire.com/news/home/20261119830927/en/Rockstar-Games-Announces-Grand-Theft-Auto-VI-Now-Available (text read at https://www.financialcontent.com/article/bizwire-2026-11-19-rockstar-games-announces-grand-theft-auto-vi-now-available)
+[^24]: Examples of the rumour and of the disclosure gap: https://www.techlusive.in/gaming/new-gta-6-leak-reveals-wild-new-character-system-with-time-based-behavior-and-real-world-inspirations-1556582/ ; https://gtaclub.net/gta-6-npc-ai-and-animation/
+[^25]: GamesRadar+, Catherine Lewis, 7 Apr 2026, citing Kotaku. https://gamesradar.com/games/grand-theft-auto/gta-6-might-not-feature-an-entirely-rebuilt-rage-engine-after-all-as-one-report-says-its-more-of-an-expansion-on-what-rockstar-used-in-red-dead-redemption-2
+[^26]: Edge magazine, GTA VI cover feature, interview with Rob Nelson, as reported by 80 Level, 18 Nov 2026. https://80.lv/articles/rockstar-created-about-600-000-animations-for-npcs-in-gta-6/
+[^27]: Push Square, on Guinness World Records, Dec 2023. https://www.pushsquare.com/news/2023/12/gta-6-trailer-pulls-90-million-views-in-24-hours-sets-new-world-records
+[^28]: Andy Robinson, VGC, 8 May 2025. https://www.videogameschronicle.com/news/at-nearly-half-a-billion-views-rockstar-says-gta-6s-new-trailer-is-the-biggest-video-launch-of-all-time
+[^29]: Andy Robinson, VGC, "Rockstar comments on GTA 6 leak and claims project won't be delayed", 19 Sep 2022. https://www.videogameschronicle.com/news/rockstar-comments-on-gta-6-leak-and-claims-project-wont-be-delayed
