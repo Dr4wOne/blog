@@ -1,0 +1,46 @@
+---
+import Figure from './Figure.astro'
+
+// Factoring records (research A "G1" / B "E"): Wikipedia RSA numbers, Zimmermann's records, Cognition, Weis.
+const rows = [
+  { name: 'RSA-129', when: '1994', bits: 426 },
+  { name: 'RSA-155', when: '1999', bits: 512 },
+  { name: 'RSA-200', when: '2005', bits: 663 },
+  { name: 'RSA-768', when: '2009', bits: 768 },
+  { name: 'RSA-240', when: '2019', bits: 795 },
+  { name: 'RSA-250', when: '2020', bits: 829 },
+  { name: 'RSA-260', when: '2026', bits: 862 },
+  { name: 'RSA-896', when: '2026', bits: 896, hi: true },
+]
+const X0 = 108
+const W = 270
+const x = (v: number) => X0 + (v / 2048) * W
+---
+
+<Figure caption="Public RSA factoring records, in bits. The two 2026 records were set with AI coding agents on GPUs, using the same classical algorithm. RSA-2048 (dashed) has never been factored.">
+  <svg viewBox="0 0 420 290" role="img" aria-labelledby="f-rsarec-t f-rsarec-d">
+    <title id="f-rsarec-t">Factoring records creep up; RSA-2048 is far away</title>
+    <desc id="f-rsarec-d">Bar chart of the size of factored RSA challenge numbers. RSA-129, 1994: 426 bits. RSA-155, 1999: 512 bits. RSA-200, 2005: 663 bits. RSA-768, 2009: 768 bits. RSA-240, 2019: 795 bits. RSA-250, 2020: 829 bits. RSA-260, September 2026: 862 bits. RSA-896, September 2026: 896 bits, the largest. RSA-2048: 2,048 bits, not factored.</desc>
+    {[0, 512, 1024, 1536, 2048].map((b) => (
+      <g>
+        <path d={`M${x(b)} 4 V262`} class="wire dash" style="stroke-width:1;opacity:.5" />
+        <text x={x(b)} y="280" text-anchor="middle" class="t-small t-muted">{b.toLocaleString('en-US')}</text>
+      </g>
+    ))}
+    {
+      rows.map((r, i) => {
+        const y = 10 + i * 28
+        return (
+          <g>
+            <text x={X0 - 8} y={y + 12} text-anchor="end" class={`t-small${r.hi ? ' t-strong t-accent' : ''}`}>{r.name} · {r.when}</text>
+            <rect x={X0} y={y} width={x(r.bits) - X0} height="16" class={r.hi ? 'box-accent' : 'bar'} />
+            <text x={x(r.bits) + 6} y={y + 12} class="t-small t-mono">{r.bits}</text>
+          </g>
+        )
+      })
+    }
+    <text x={X0 - 8} y={10 + 8 * 28 + 12} text-anchor="end" class="t-small t-strong">RSA-2048</text>
+    <rect x={X0} y={10 + 8 * 28} width={W} height="16" class="box-ground dash" />
+    <text x={X0 + 8} y={10 + 8 * 28 + 12} class="t-small">2,048 bits · not factored</text>
+  </svg>
+</Figure>

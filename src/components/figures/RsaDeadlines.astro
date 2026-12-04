@@ -1,0 +1,36 @@
+---
+import Figure from './Figure.astro'
+
+// Migration deadlines (research C "Graph data 3"): EU, UK NCSC, Cloudflare, NIST IR 8547, G7 CEG.
+const pins = [
+  { when: 'end 2026', what: 'EU: every Member State starts the transition' },
+  { when: '2028', what: 'UK NCSC: discovery done, plan built' },
+  { when: '2029', what: 'Cloudflare: fully post-quantum, including sign-in' },
+  { when: 'after 2030', what: 'NIST: RSA, ECDSA, EdDSA, DH, ECDH deprecated', hi: true },
+  { when: '31 Dec 2030', what: 'US high-value systems: post-quantum key exchange' },
+  { when: 'end 2030', what: 'EU: critical infrastructure migrated' },
+  { when: '2030–32', what: 'G7 group: most critical financial systems (non-binding)' },
+  { when: '31 Dec 2031', what: 'US: post-quantum signatures; UK priority moves done' },
+  { when: 'after 2035', what: 'NIST: disallowed; UK: migration complete' },
+]
+---
+
+<Figure caption="The migration deadlines that are already set, from the EU, the UK, Cloudflare, NIST and the G7. The NIST line (coloured) is the one most teams plan around.">
+  <svg viewBox="0 0 420 396" role="img" aria-labelledby="f-rsadead-t f-rsadead-d">
+    <title id="f-rsadead-t">Post-quantum deadlines, 2026 to 2035</title>
+    <desc id="f-rsadead-d">A vertical timeline. End of 2026: all EU Member States start the transition. 2028: UK NCSC says discovery should be done and a plan built. 2029: Cloudflare aims to be fully post-quantum, including authentication. After 2030: NIST deprecates RSA, ECDSA, EdDSA, DH and ECDH at every approved key size. 31 December 2030: US high-value systems use post-quantum key establishment. End of 2030: EU critical infrastructures. 2030 to 2032: the G7 Cyber Expert Group's non-binding target for the most critical financial systems. 31 December 2031: US high-value systems use post-quantum signatures, and UK priority migrations are done. After 2035: NIST disallows these algorithms, and the UK migration is complete.</desc>
+    <path d={`M10 10 V${10 + 8 * 44}`} class="wire" />
+    {
+      pins.map((p, i) => {
+        const y = i * 44 + 10
+        return (
+          <g>
+            <circle cx="10" cy={y} r={p.hi ? 7 : 5} class={p.hi ? 'dot-accent' : 'dot'} />
+            <text x="28" y={y + 5} class={`t-strong${p.hi ? ' t-accent' : ''}`}>{p.when}</text>
+            <text x="28" y={y + 23} class="t-small">{p.what}</text>
+          </g>
+        )
+      })
+    }
+  </svg>
+</Figure>

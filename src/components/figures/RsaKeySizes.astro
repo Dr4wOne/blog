@@ -1,0 +1,53 @@
+---
+import Figure from './Figure.astro'
+
+// Bytes on the wire (research C "Graph data 1" + code/Pqc.out.txt). Raw key sizes from FIPS 203/204/205,
+// Cloudflare and RFC 10024; P-256 key = uncompressed point. Linear scale.
+const rows = [
+  { group: 'Key exchange' },
+  { label: 'X25519', k: 32, s: 32 },
+  { label: 'ML-KEM-768', k: 1184, s: 1088 },
+  { label: 'X25519MLKEM768', k: 1216, s: 1120 },
+  { group: 'Signatures' },
+  { label: 'Ed25519', k: 32, s: 64 },
+  { label: 'ECDSA P-256', k: 65, s: 64 },
+  { label: 'RSA-2048', k: 256, s: 256 },
+  { label: 'ML-DSA-65', k: 1952, s: 3309, hi: true },
+  { label: 'SLH-DSA-128s', k: 32, s: 7856 },
+]
+const X0 = 116
+const W = 240
+const x = (v: number) => X0 + (v / 8000) * W
+const f = (v: number) => v.toLocaleString('en-US')
+let y = 18
+const laid = rows.map((r) => {
+  y += r.group ? 30 : 34
+  return { ...r, y }
+})
+---
+
+<Figure caption="The price of post-quantum cryptography is size. Bytes for each public key or key share (grey) and each ciphertext or signature (outlined). An ML-DSA-65 signature (coloured) is 3,309 bytes; an RSA-2048 signature is 256.">
+  <svg viewBox="0 0 440 372" role="img" aria-labelledby="f-rsasize-t f-rsasize-d">
+    <title id="f-rsasize-t">Post-quantum keys and signatures are much bigger</title>
+    <desc id="f-rsasize-d">Bar chart in bytes, public key or key share first, then ciphertext or signature. Key exchange: X25519 32 and 32. ML-KEM-768 1,184 and 1,088. The hybrid X25519MLKEM768 in TLS: 1,216 from the client and 1,120 from the server. Signatures: Ed25519 32 and 64. ECDSA P-256 65 and 64. RSA-2048 256 and 256. ML-DSA-65 1,952 and 3,309. SLH-DSA-128s 32 and 7,856.</desc>
+    <rect x={X0} y="2" width="12" height="10" class="bar" />
+    <text x={X0 + 18} y="11" class="t-small">public key / key share</text>
+    <rect x={X0 + 160} y="2" width="12" height="10" class="box-ground" />
+    <text x={X0 + 178} y="11" class="t-small">ciphertext / signature</text>
+    {
+      laid.map((r) =>
+        r.group ? (
+          <text x="0" y={r.y} class="t-small t-strong">{r.group}</text>
+        ) : (
+          <g>
+            <text x={X0 - 8} y={r.y - 4} text-anchor="end" class={`t-small${r.hi ? ' t-strong t-accent' : ''}`}>{r.label}</text>
+            <rect x={X0} y={r.y - 16} width={Math.max(x(r.k ?? 0) - X0, 2)} height="11" class="bar" />
+            <text x={Math.max(x(r.k ?? 0), X0 + 2) + 5} y={r.y - 7} class="t-small t-mono">{f(r.k ?? 0)}</text>
+            <rect x={X0} y={r.y - 3} width={Math.max(x(r.s ?? 0) - X0, 2)} height="11" class={r.hi ? 'box-accent' : 'box-ground'} />
+            <text x={Math.max(x(r.s ?? 0), X0 + 2) + 5} y={r.y + 6} class={`t-small t-mono${r.hi ? ' t-strong' : ''}`}>{f(r.s ?? 0)}</text>
+          </g>
+        ),
+      )
+    }
+  </svg>
+</Figure>

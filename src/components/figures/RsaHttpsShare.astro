@@ -1,0 +1,43 @@
+---
+import Figure from './Figure.astro'
+
+// Google, "HTTPS by default", Oct 2025: share of Chrome page loads over HTTPS. Ranges drawn as segments.
+const rows = [
+  { label: '2015', lo: 30, hi: 45, text: 'about 30–45%' },
+  { label: 'around 2020', lo: 95, hi: 99, text: 'about 95–99%' },
+  { group: 'Oct 2025, public sites' },
+  { label: 'Windows', lo: 0, hi: 98, text: '98%' },
+  { label: 'Linux', lo: 0, hi: 97, text: 'about 97%' },
+  { label: 'Android', lo: 0, hi: 99, text: 'over 99%' },
+  { label: 'Mac', lo: 0, hi: 99, text: 'over 99%' },
+]
+const X0 = 100
+const W = 220
+const x = (v: number) => X0 + (v / 100) * W
+let y = 0
+const laid = rows.map((r) => {
+  y += r.group ? 34 : 28
+  return { ...r, y }
+})
+---
+
+<Figure caption="Share of Chrome page loads over HTTPS. Ten years ago it was under half; now almost every page load is encrypted, and HTTPS rests on RSA or elliptic curves. Source: Google, October 2025.">
+  <svg viewBox="0 0 420 222" role="img" aria-labelledby="f-rsahttps-t f-rsahttps-d">
+    <title id="f-rsahttps-t">HTTPS went from under half to nearly all Chrome page loads</title>
+    <desc id="f-rsahttps-d">Bar chart of the HTTPS share of Chrome page loads. 2015: about 30 to 45 percent. Around 2020: about 95 to 99 percent. October 2025, public sites only: Windows 98 percent, Linux about 97, Android over 99, Mac over 99.</desc>
+    {
+      laid.map((r) =>
+        r.group ? (
+          <text x="0" y={r.y} class="t-small t-strong">{r.group}</text>
+        ) : (
+          <g>
+            <text x={X0 - 8} y={r.y} text-anchor="end" class="t-small">{r.label}</text>
+            <rect x={X0} y={r.y - 12} width={W} height="16" class="box-alt" />
+            <rect x={x(r.lo ?? 0)} y={r.y - 12} width={x(r.hi ?? 0) - x(r.lo ?? 0)} height="16" class="bar" />
+            <text x={X0 + W + 8} y={r.y} class="t-small t-mono">{r.text}</text>
+          </g>
+        ),
+      )
+    }
+  </svg>
+</Figure>

@@ -1,0 +1,490 @@
+---
+updated: 2026-12-15
+published: 2026-12-15
+issue: 13
+slug: rsa-quantum
+title: "Did AI break RSA?"
+summary: "No. RSA-2048 is not broken: the AI-assisted factoring records were classical GPU work, and Q-Day is hypothetical. RSA in running Java, where it guards your money, and the post-quantum fix already in your browser."
+tags: [security, cryptography, quantum, java]
+draft: false
+---
+
+import Aside from '../../../components/Aside.astro'
+import RsaHistory from '../../../components/figures/RsaHistory.astro'
+import RsaFactorClock from '../../../components/figures/RsaFactorClock.astro'
+import RsaSecurityBits from '../../../components/figures/RsaSecurityBits.astro'
+import RsaHttpsShare from '../../../components/figures/RsaHttpsShare.astro'
+import RsaRumour from '../../../components/figures/RsaRumour.astro'
+import RsaRecords from '../../../components/figures/RsaRecords.astro'
+import RsaQubitEstimates from '../../../components/figures/RsaQubitEstimates.astro'
+import RsaQubitGap from '../../../components/figures/RsaQubitGap.astro'
+import RsaExpertOdds from '../../../components/figures/RsaExpertOdds.astro'
+import RsaKeySizes from '../../../components/figures/RsaKeySizes.astro'
+import RsaPqShare from '../../../components/figures/RsaPqShare.astro'
+import RsaDeadlines from '../../../components/figures/RsaDeadlines.astro'
+
+<Aside title="In short">
+
+- **Nobody broke RSA-2048.** The November claim was a rumour, now debunked.[^22]
+- **AI did something real but smaller.** Agents ported an old factoring method to GPUs and set classical records at 862 and 896 bits. RSA-1024 now looks weak; RSA-2048 does not.[^9] and [^10]
+- **The lattice paper is theory.** It targets the maths of post-quantum crypto, needs "vastly more computation" than known attacks, and the experts' advice is still to migrate.[^24]
+- **A quantum code-breaker is not here.** Q-Day is hypothetical. The best estimate needs under a million noisy qubits; the biggest machines have hundreds to a few thousand qubits. The honest Shor record is 15.[^32] and [^36]
+- **The real risk is time.** Data recorded today, a 10-20 year migration, and expert odds of 28-49% within ten years.[^12] and [^37]
+- **The fix is shipping.** ML-KEM is in your browser, OpenSSH, Signal and Java; over 65% of human traffic to Cloudflare is post-quantum.[^52]
+- **For your systems:** inventory, long-lived data first, crypto-agility, hybrid key exchange, then signatures. NIST deprecates RSA and ECC after 2030 and disallows them after 2035.[^12]
+
+</Aside>
+
+In late November 2026 a rumour said a frontier AI lab had cracked RSA-2048. RSA and its elliptic-curve cousins are the public-key maths behind bank logins over HTTPS, chip-card checks and software updates. On 29 November, Elon Musk replied to it: "I've heard this from a few people."[^21] RSA-2048 is not broken. No RSA-2048 key has been factored. There is no paper and no reproducible attack.[^22]
+
+Two real things did happen. AI coding agents helped set two **classical** factoring records in September, on GPUs.[^9] and [^10] And on 30 November Anthropic published **theoretical** lattice papers that touch the maths of the new post-quantum standards, not RSA.[^24] This issue explains RSA from scratch with running Java, shows where it sits under your money, walks through a hypothetical "Q-Day at a bank", and ends on what is true: the fix exists, your browser probably already uses it, and the deadlines are set.
+
+**What we know vs what is rumour**
+
+- "A frontier AI lab cracked RSA-2048": **RUMOUR, DEBUNKED**.[^20] and [^22]
+- RSA-260 (862 bits) factored with Devin, about 13.5 GPU-years: **CONFIRMED** (self-reported, factors checkable).[^9]
+- RSA-896 (896 bits) factored with Claude on up to 2,048 GPUs over 10 days: **CONFIRMED** (self-reported, factors checkable).[^10]
+- Both authors say RSA-2048 is not affected: **CONFIRMED**.[^9] and [^10]
+- Anthropic's lattice papers describe a "galactic" quantum attack on some Module-LWE problems, with no practical threat: **REPORTED** (the papers exist; assessed by CIRG).[^24] and [^26]
+- RSA-2048 in under a week with under 1 million noisy qubits: **CONFIRMED** (a paper's estimate).[^32]
+- Largest number honestly factored with Shor's algorithm: 15. **CONFIRMED**.[^36]
+- A 28-49% chance of a code-breaking quantum computer within 10 years: **CONFIRMED** (expert survey).[^37]
+- About 6.9 million BTC could be exposed under certain conditions: **ESTIMATE** (Project Eleven).[^39]
+- Over 65% of human traffic to Cloudflare is post-quantum encrypted (April 2026): **CONFIRMED**.[^52]
+- NIST: RSA and elliptic curves deprecated after 2030, disallowed after 2035: **CONFIRMED**.[^12]
+
+## History: a secret and a magic word
+
+In November 1976, Diffie and Hellman opened their paper with: "We stand today on the brink of a revolution in cryptography."[^1] That paper opened the door to public-key cryptography.
+
+<RsaHistory />
+
+Then Rivest, Shamir and Adleman at MIT built RSA. Their paper states the property that matters: "publicly revealing an encryption key does not thereby reveal the corresponding decryption key."[^2] The public part is n, "the publicly specified product, n, of two large secret prime numbers p and q", and the primes stay hidden "due to the enormous difficulty of factoring n."[^2] (The journal date, Communications of the ACM, February 1978, is REPORTED; it is not visible in the PDF.)
+
+In August 1977, Martin Gardner's "Mathematical Games" column in Scientific American showed RSA to the public with a 129-digit challenge, and "Rivest offered a $100 prize for decrypting the message."[^3] (REPORTED; we could not open the scan of the column.) In April 1994, Atkins, Graff, Lenstra and Leyland factored it "using approximately 1600 computers from around 600 volunteers connected over the Internet." The message read "The Magic Words are Squeamish Ossifrage."[^4] (REPORTED)
+
+**The secret.** Clifford Cocks at GCHQ (then CESG) devised essentially the same scheme in 1973. GCHQ: "The discovery in 1973 remained classified for a long time." It was disclosed in December 1997.[^5] (REPORTED; sources give 1, 16 or 18 December.)
+
+**The patent and the curves.** The RSA patent, US 4,405,829, was granted on 20 September 1983. RSA Security released it to the public domain on 6 September 2000, about two weeks early.[^5a] (REPORTED) Elliptic-curve cryptography (ECC) was proposed independently by Neal Koblitz and Victor Miller in 1985.[^6] (REPORTED) ECC is the other family this issue is about.
+## What RSA is: a toy you can break
+
+RSA needs three steps: make a key, lock a message, unlock it.
+
+1. **Key.** Pick two secret primes p and q. Publish n = p × q and a small number e. Compute a private number d from p and q.
+2. **Lock.** Turn the message into a number m. Compute c = m^e mod n. ("mod n" means the remainder after dividing by n. Think of a clock with n hours: you go round and round and only the final position counts.)
+3. **Unlock.** Compute m = c^d mod n. Only someone with d can do this, and you need p and q to get d.
+
+Here it is with primes small enough to see. This is `code/ToyRsa.java`: teaching code, no padding, never for real use.
+
+```java
+// excerpt from code/ToyRsa.java
+BigInteger p = BigInteger.valueOf(61), q = BigInteger.valueOf(53);    // two secret primes
+BigInteger n = p.multiply(q);                                          // public modulus
+BigInteger phi = p.subtract(ONE).multiply(q.subtract(ONE));            // secret: (p-1)(q-1)
+BigInteger e = BigInteger.valueOf(17);                                 // public exponent
+BigInteger d = e.modInverse(phi);                                      // private exponent
+c[i] = m.modPow(e, n);                                                 // c = m^e mod n
+// Eve: factor n by trial division, rebuild d the same way
+```
+
+The real output (`java ToyRsa.java`, the same on every run):
+
+```text
+== Alice makes a key ==
+secret primes   p = 61, q = 53
+public key      n = 3233, e = 17
+private key     d = 2753   (e*d mod phi = 1)
+
+== Bob encrypts "HI" with (n, e) ==
+'H' m = 72  ->  c = m^e mod n = 3000
+'I' m = 73  ->  c = m^e mod n = 1486
+
+== Alice decrypts with d ==
+plaintext: HI
+
+== Eve breaks it by factoring n = 3233 ==
+trial division found 53 x 61 after 52 tries
+Eve's d = 2753 (same as Alice's)
+Eve reads: HI
+```
+
+Eve never needed Alice's secret. She needed the two primes, and 52 tries gave them to her. **RSA is exactly as strong as factoring n is hard.**
+
+### How fast does "hard" grow?
+
+`code/FactorClock.java` builds semiprimes (n = p × q, both primes the same size) from 16 to 80 bits, with a fixed seed so the output never changes. It counts steps instead of seconds, so the numbers are the same on any machine. Trial division tries every divisor; Pollard's rho is a smarter random walk. Neither is what record-setters use (that is the general number field sieve, GNFS); this only shows the shape of the curve.
+
+<RsaFactorClock />
+
+The real output, with the last four lines of example math:
+
+```text
+ bits                      n      trial steps      rho steps
+   16                  34387              136             17
+   24               10611017             3108             72
+   32             2346166793            37852            175
+   40          1086743518571          1042042            906
+   48        165288127817257         11384052           2382
+   56      43727517061760353        204518088          19935
+   64   10255132995991124719        (skipped)          36006
+   72 3114503563117497071623        (skipped)         170134
+   80 629461864231446379474093        (skipped)         323632
+
+example math: steps ~ 2^(bits/2) for trial division, 2^(bits/4) for rho
+  512 bits: trial ~ 2^256 steps, rho ~ 2^128 steps
+ 1024 bits: trial ~ 2^512 steps, rho ~ 2^256 steps
+ 2048 bits: trial ~ 2^1024 steps, rho ~ 2^512 steps
+RSA-2048 by rho at 1 billion steps/s: 1.3e+145 s = 4.2e+137 years
+```
+
+From 16 to 56 bits, trial division went from 136 steps to over 200 million. The last four lines are **example math**: the textbook growth formulas pushed to real key sizes, not a measurement. The best real method, GNFS, is much faster than these, but it "remains super-polynomial in the bit-length of n."[^73]
+
+**How big is big enough?** NIST rates key sizes by "security bits", the work an attacker needs, as a power of two.[^11]
+
+<RsaSecurityBits />
+
+RSA-2048 gives 112 bits, which NIST rates acceptable through 2030.[^11] The same document warns: "The security-strength estimates will be significantly affected when quantum computing becomes a practical consideration."[^11]
+
+## Where RSA lives
+
+**The web.** Chrome page loads over HTTPS were "around 30-45% in 2015" and reached "the 95-99% range around 2020." In its October 2025 post, limited to public sites: "Windows increases from 95% to 98% HTTPS, and both Android and Mac increase to over 99% HTTPS."[^13] Let's Encrypt, one free certificate authority, "issued more than ten million certificates in a day for the first time" at the end of September 2025.[^14] HTTPS rests on public-key cryptography (RSA or elliptic curves) to agree on keys and to check the site's certificate.
+
+<RsaHttpsShare />
+
+**Cards.** "At the end of 2025, over 15.6 billion EMV Chip cards were in global circulation", and over 97% of card-present transactions used the chip.[^15] (CONFIRMED) EMVCo: the terminal can "cryptographically authenticate a card and its data by verifying digital signatures generated by the card, its issuer and the payment system", and the chip specification "has used RSA" since its inception, with ECC now being added. EMV's longest RSA key is 1984 bits.[^16] (CONFIRMED)
+
+**Bank to bank.** SWIFT's hardware security module "contains your critical SwiftNet Public Key Infrastructure (PKI) certificates and generates signatures for your traffic."[^17] (REPORTED) Brazil's instant-payment system PIX requires participants to use ICP-Brasil certificates, with separate ones for channel authentication and message signing.[^17a] (REPORTED)
+
+**Updates.** The US agencies CISA, NSA and NIST list "creating and validating digital signatures, which also incorporates software and firmware updates" among the uses at risk.[^18] (CONFIRMED)
+
+**Crypto-assets.** Bitcoin keys use the secp256k1 elliptic curve.[^39a] (REPORTED)
+
+## The 2026 headlines vs reality
+
+### The rumour
+
+From about 15 November, posts claimed AI labs had broken cryptography; the story grew from "signature attack" to "efficient factoring threatens RSA." CoinDesk noted no practical break "has been publicly demonstrated."[^20] On 28 November a post on X said a leading AI lab might have cracked RSA-2048; on 29 November Musk replied, "I've heard this from a few people."[^21] (RUMOUR; Musk's reply is CONFIRMED to exist.)
+
+A debunk by ddhigh puts it plainly: there is no paper, no reproducible attack and no factored RSA-2048 number.[^22] (**DEBUNKED**)
+
+<RsaRumour />
+
+Sources for the timeline: the early posts and Coinbase's statement via CoinDesk;[^20] Scott Aaronson's post of 27 November, which said the coming result "will not lead to imminent danger" for deployed systems;[^23] the X post and Musk's reply;[^21] the papers and CIRG's assessment;[^24] and the debunk.[^22]
+
+### Real thing 1: classical factoring records
+
+- **RSA-260 (862 bits), 3 September 2026.** Eric Lu at Cognition used the AI coding agent Devin to build a GPU version of the number field sieve from a modified CADO-NFS. It cost "about 4,900 GPU-days, or 13.5 GPU-years", "about $400k at current market prices."[^9] (CONFIRMED, self-reported)
+- **RSA-896 (270 digits, 896 bits), 19 September 2026.** Stephen Weis, an engineer at Anthropic, used Claude to port CADO-NFS to GPUs and ran it on up to 2,048 GPUs over 10 days, about 30 GPU-years.[^10] (CONFIRMED, self-reported; the factors can be checked by multiplication)
+- A different 270-digit number, RSA-270 (895 bits), was reported factored by Eric Lu at Cognition on 12 November 2026.[^4] (REPORTED)
+
+Neither changed the algorithm. This was classical GPU work, not quantum and not a new kind of maths. Cognition describes the work as GPU performance engineering, and says "the efficiency gains have little impact on the feasibility of factoring RSA-2048-sized numbers with GNFS."[^9] Weis: "It does not impact the security of deployed RSA-2048 keys."[^10] He adds one warning worth taking seriously: the result "demonstrates that RSA-1024 keys are vulnerable to many actors with data center-level fleets of GPUs."[^10] (his own assessment)
+
+<RsaRecords />
+
+How we know each bar: RSA-129 and RSA-155 are REPORTED;[^4] RSA-200, RSA-768 and RSA-240 are CONFIRMED in Paul Zimmermann's record list (RSA-768 took over 1,700 single-core years, REPORTED);[^7] RSA-250 took about 2,700 core-years;[^8] RSA-260 and RSA-896 are self-reported above. RSA-2048, 617 digits, is unfactored.[^4]
+
+From 896 to 2,048 bits is 1,152 more bits, and the cost of GNFS grows faster than any polynomial in the bit length.[^73]
+
+### Real thing 2: a lattice paper, not RSA
+
+On 30 November, Anthropic published four lattice-theory papers found with unreleased Claude models, with a Lean 4 formalization of 132 main theorems. The main one is "Galactic quasi-polynomial quantum algorithms for integral and module lattices".[^26] (REPORTED; the papers exist) Anthropic said: "We tested whether it could be extended to pose a practical threat to widely deployed security schemes—it could not."[^25] It still calls ML-KEM and ML-DSA "two of the strongest public key algorithms available."[^22] (REPORTED)
+
+Note the target. Module-LWE is the maths under the *post-quantum* standards, not RSA. A review group called CIRG (21 researchers serving in a personal capacity, per The Block[^24a]) assessed it the same day: "Anthropic's attack algorithm requires vastly more computation than the best previously known attacks."[^24] (CONFIRMED) CIRG also says the asymptotic quantum security of scaled-up Module-LWE grows more slowly than believed, and "it is reasonable to expect that the attack will be improved in the near future."[^24] Its advice: continue "the transition to post-quantum cryptography", use hybrids, pick the highest security level, build crypto-agility.[^24] Murdoch: "It's currently looking like the result is not about RSA." Micciancio: "people should not panic or delay upgrading their systems."[^25] (REPORTED)
+
+### We have seen this film before
+
+- **March 2021.** Schnorr's preprint: "This destroys the RSA cryptosystem." It was withdrawn in June 2021, and implementations fail at small sizes. **DEBUNKED**.[^27] and [^28]
+- **December 2022.** Yan et al. said RSA-2048 could be "challenged" with 372 qubits. There was no runtime analysis, and it fails to scale. **DEBUNKED**.[^29] and [^30]
+- **October 2024.** "China broke RSA" with a D-Wave annealer. It was a 22-bit number; Rob Joyce called the coverage "totally overblown". **DEBUNKED**.[^31]
+- **November 2026.** "AI cracked RSA-2048". No key, no paper. **DEBUNKED**.[^22]
+
+## Q-Day at a bank, hypothetically
+
+**This section is a thought experiment.** Nothing below has happened, and Q-Day is hypothetical. Assume a large, error-corrected quantum computer (officials call it a CRQC, a cryptographically relevant quantum computer) switched on tomorrow. The NIST/CISA/NSA fact sheet says: "A CRQC would have the potential to break public-key systems."[^18]
+
+```text
+HYPOTHETICAL: "if RSA and elliptic curves broke tomorrow"
+
+1  recorded traffic  -> opened   harvest now, decrypt later  [CONFIRMED]
+2  signatures        -> forged   fake bank site, valid cert  [CONFIRMED]
+3  software updates  -> forged   a fake update installs      [CONFIRMED]
+4  bank networks     -> at risk  SWIFT HSMs, card chains     [REPORTED]
+5  Bitcoin           -> at risk  ~6.9M BTC could be exposed  [ESTIMATE]
+```
+
+1. **Old secrets open.** "Adversaries collect encrypted data now with the goal of decrypting it once quantum technology matures."[^12] Anything with a long shelf life (account histories, contracts, medical files) sent today could be read later. The GRI survey says adversaries "already have access to the technology needed to employ 'Harvest Now, Decrypt Later' (HNDL) attacks."[^38]
+2. **Forged signatures.** "An adversary in possession of a CRQC could forge signatures to impersonate the legitimate private key owner."[^19] A certificate is a signature. A fake `bank.example` could present one that checks out.
+3. **Forged updates.** Software and firmware updates are checked by signatures.[^18] A forged one would look genuine.
+4. **The pipes between banks.** SWIFT traffic is signed in HSMs[^17] (REPORTED); chip cards check RSA signatures from the card, its issuer and the payment system[^16] (CONFIRMED). Products using RSA, ECDH and ECDSA "will need to be updated, replaced, or significantly altered."[^18]
+5. **Outside the banks.** Project Eleven estimates about 6.9 million BTC could be exposed to quantum risk under certain conditions; Chaincode Labs estimated 4 to 10 million BTC.[^39] (ESTIMATE, methods differ)
+
+That is the downfall scenario. Regulators take it seriously: Europol's Quantum Safe Financial Forum "implores the financial sector to act now",[^69] and the BIS published a roadmap for a quantum-ready financial system.[^72] Now the part that is true today.
+
+## How far away is it?
+
+**The estimates keep falling.** In 2019, Gidney and Ekerå: "How to factor 2048 bit RSA integers in 8 hours using 20 million noisy qubits."[^33] In May 2025, Gidney (Google): "a 2048 bit RSA integer could be factored in less than a week by a quantum computer with less than a million noisy qubits."[^32] In 2026, papers went lower, but on hardware assumptions not yet shown in a lab: under 100,000 qubits with qLDPC codes, "validated through numerical simulation, not experimental hardware"[^34] (REPORTED), and 22,593 "cat qubits" in 3.14 days, assuming bit-flips are suppressed[^35] (CONFIRMED abstract; assumptions not shown on hardware).
+
+<RsaQubitEstimates />
+
+**What exists.** Google's Willow chip has 105 physical qubits;[^40] IBM's Condor, 1,121, the single-chip record.[^41] (REPORTED) IBM and University of Chicago researchers ran computations on 70 error-detected logical qubits (paper July 2026, reported November 2026); error detection is not full fault tolerance.[^41a] Caltech's 6,100-atom array (2025) is not yet a working computer at that size.[^41b] So the machines built have hundreds to a few thousand qubits, and the estimates need 100,000 to 1,000,000: a gap of two to four factors of ten, by our arithmetic from the sources above and Gidney's estimate.[^32]
+
+<RsaQubitGap />
+
+**The honest record.** The largest number factored with Shor's algorithm without shortcuts is still 15 (2001). Published "21" demos used optimizations that assume the answer; Gidney estimates an honest 21 circuit needs over 100 times the gates of 15.[^36] (CONFIRMED)
+
+**What experts expect.** The Global Risk Institute's survey (26 experts, published March 2026) calls a code-breaking quantum computer "quite possible (28-49%) within the next 10 years" and "likely (51-70%) in the next 15".[^37] (CONFIRMED)
+
+<RsaExpertOdds />
+
+The 2025-edition ranges are CONFIRMED in the report.[^37] The 2024 edition (32 experts) is from its executive summary: the 10-year range is CONFIRMED, and the 5, 15 and 20-year ranges are REPORTED, read from a chart.[^38]
+
+Now put that next to NIST: going from standard "to full integration into information systems can take 10 to 20 years."[^12] A machine that is maybe ten to fifteen years away, and a migration that takes ten to twenty. That overlap, plus recorded traffic, is the real risk.
+
+## Post-quantum, explained simply
+
+**The new hard problem.** Most post-quantum cryptography swaps factoring for lattice problems. The main one is *learning with errors* (LWE). NIST's FIPS 203 describes it: "the input is a set of random 'noisy' linear equations in some secret variables … and the task is to recover" the secret. And: "The noise in the equations is such that standard algorithms (e.g., Gaussian elimination) are intractable."[^43]
+
+```text
+without noise (school algebra)      with noise (LWE)
+3a + 1b = 11                        3a + 1b = 12   (+1)
+2a + 5b = 29   ->  a = 2, b = 5     2a + 5b = 28   (-1)
+                                    4a + 2b = 18   ( 0)
+                                    ...many more, all a little off
+
+Our illustration with toy numbers; real ML-KEM works in
+high-dimensional modules.
+```
+
+**The standards.** NIST published three on 13 August 2024:[^42]
+
+- **FIPS 203, ML-KEM** (from CRYSTALS-Kyber): "the primary standard for general encryption", that is, key exchange. Based on Module-LWE lattices.
+- **FIPS 204, ML-DSA** (from CRYSTALS-Dilithium): "the primary standard for protecting digital signatures". Based on Module-LWE lattices.
+- **FIPS 205, SLH-DSA** (from SPHINCS+): "a backup method in case ML-DSA proves vulnerable". Based on hash functions only.
+
+All three are CONFIRMED.[^42] and [^45] A fourth, FN-DSA (from FALCON), is still in development,[^12] and HQC, based on error-correcting codes, was picked in March 2025 as a backup KEM "based on a different math approach than ML-KEM."[^48]
+
+**It runs in Java today.** JDK 24 shipped ML-KEM (JEP 496) and ML-DSA (JEP 497); the defaults are ML-KEM-768 and ML-DSA-65.[^61] `code/Pqc.java`:
+
+```java
+// excerpt from code/Pqc.java
+KeyPair alice = KeyPairGenerator.getInstance("ML-KEM").generateKeyPair();                   // default ML-KEM-768
+KEM.Encapsulated enc = KEM.getInstance("ML-KEM").newEncapsulator(alice.getPublic()).encapsulate(); // Bob
+SecretKey bobKey = enc.key();
+SecretKey aliceKey = KEM.getInstance("ML-KEM").newDecapsulator(alice.getPrivate()).decapsulate(enc.encapsulation());
+
+KeyPair signer = KeyPairGenerator.getInstance("ML-DSA").generateKeyPair();                  // default ML-DSA-65
+Signature s = Signature.getInstance("ML-DSA"); s.initSign(signer.getPrivate()); s.update(msg);
+byte[] sig = s.sign();
+```
+
+Real output on JDK 25.0.5.1 (keys are random each run; the sizes are fixed by the standards):
+
+```text
+== ML-KEM-768 key exchange ==
+Alice's public key (X.509 DER): 1206 bytes
+Bob's ciphertext:               1088 bytes
+shared secret:                  32 bytes, match = true
+
+== ML-DSA-65 signature ==
+public key (DER): 1974 bytes, signature: 3309 bytes
+verify original: true
+verify tampered: false
+
+== Same jobs, today's algorithms ==
+RSA-2048   public key (DER): 294 bytes, signature: 256 bytes
+ECDSA P-256 public key (DER): 91 bytes, signature: 64 bytes (raw)
+X25519     public key (DER): 44 bytes
+
+== All parameter sets (public key DER / ciphertext or signature) ==
+ML-KEM-512: 822 / 768
+ML-KEM-768: 1206 / 1088
+ML-KEM-1024: 1590 / 1568
+ML-DSA-44: 1334 / 2420
+ML-DSA-65: 1974 / 3309
+ML-DSA-87: 2614 / 4627
+```
+
+The message signed was "pay 100 EUR to account 42"; the tampered one was "pay 900 EUR to account 66". The DER numbers include a 22-byte X.509 header; the raw ML-KEM-768 key is 1,184 bytes.[^43]
+
+**The price is size.**
+
+<RsaKeySizes />
+
+How we know each size: ML-KEM-768 is CONFIRMED in FIPS 203[^43] and in our run; ML-DSA-65 in FIPS 204[^44] and our run; SLH-DSA-128s in FIPS 205;[^45] the hybrid TLS key shares in RFC 10024.[^54] X25519, RSA-2048 and Ed25519 are REPORTED by Cloudflare[^53] and match our run. The ECDSA P-256 key is the 65-byte uncompressed point (91 bytes in DER in our run).
+
+**Why hybrid?** New algorithms can fail. In 2022, SIKE, a post-quantum candidate still in NIST's fourth round, fell to Castryck and Decru: their final paper "breaks SIKEp434, which aims at security level 1, in about ten minutes on a single core."[^46] Rainbow, a third-round signature finalist, fell to Beullens "after on average 53 hours (one weekend) of computation time on a standard laptop."[^47] So today's rollout runs the old and the new together. Signal describes it as running both ratchets "alongside each other" and mixing "their keys together."[^58] NIST calls hybrids "typically expected to be temporary measures."[^12]
+
+**Who already uses it.** All CONFIRMED:
+
+- **Signal**, September 2023: PQXDH, X25519 plus CRYSTALS-Kyber.[^57]
+- **Apple iMessage**, February 2024: PQ3, rolled out with iOS 17.4.[^56]
+- **Chrome 124**, 17 April 2024: hybrid Kyber on by default on desktop.[^50] Chrome 131 switched from Kyber to ML-KEM.[^74]
+- **Go 1.24**, February 2025: X25519MLKEM768 by default in TLS.[^63]
+- **OpenSSL 3.5.0**, 8 April 2025: ML-KEM, ML-DSA and SLH-DSA; X25519MLKEM768 as the default key share.[^60]
+- **OpenSSH 10.0**, 9 April 2025: mlkem768x25519-sha256 as the default key exchange.[^59]
+- **Apple iOS, iPadOS and macOS 26**: hybrid key exchange advertised by default.[^55]
+- **IETF RFC 10024**, August 2026: X25519MLKEM768 and its siblings standardized for TLS 1.3.[^54]
+- **Java, JDK 27**: X25519MLKEM768 first in the TLS 1.3 named groups.[^62]
+
+**The traffic.** Cloudflare publishes the most regular public numbers. The denominator changes between posts, so each bar says what it counts.
+
+<RsaPqShare />
+
+All six points are CONFIRMED in Cloudflare's own posts: the Radar reviews for 2023,[^49] 2024[^50] and 2025,[^51] and the April 2026 roadmap.[^52]
+
+The weak spot is behind the CDN: Cloudflare-to-origin connections were only 3.7% post-quantum in October 2025.[^75] And note what all this covers: key exchange. Signatures and certificates are mostly still classical; Cloudflare targets full post-quantum, including authentication, by 2029.[^52]
+
+**Check it yourself.** In Chrome, right-click, Inspect, then the Security tab; the connection line shows the key exchange, for example X25519MLKEM768.[^64] (REPORTED) On macOS 26: `nscurl --tls-diagnostics https://test.example`.[^55]
+
+## How to migrate
+
+NIST's order is: "beginning with cryptographic inventories, migration planning, and early deployments of PQC-enabled products and services."[^12] And "Systems that protect data with long-term confidentiality needs warrant the earliest transitions."[^12]
+
+**Checklist for a backend team**
+
+1. **Inventory.** Find every place you use RSA, ECDSA, ECDH, EdDSA: TLS endpoints, mTLS between services, JWT signing keys, code signing, HSMs, VPNs, SSH, stored encrypted data, vendor SDKs. NIST: start with "cryptographic inventories".[^12]
+2. **Rank by shelf life.** Data that must stay secret for ten years is already exposed to harvest now, decrypt later. Move it first.[^12]
+3. **Build crypto-agility.** "The goal of crypto agility is simple: to enable business continuity when existing cryptography is compromised or weakened."[^71] RFC 9958: "Cryptographic agility is recommended for both traditional and quantum cryptanalysis."[^65] In code, that means the algorithm is a name in config, not a rewrite (below).
+4. **Turn on hybrid key exchange.** It is the default in OpenSSL 3.5,[^60] Go 1.24,[^63] current browsers and OpenSSH 10.[^59] On the JVM, JDK 27 puts X25519MLKEM768 first by default.[^62]
+5. **Plan signatures.** They are bigger (3,309 bytes vs 256, above), and they touch certificates, HSMs and partners. BIS Project Leap tested post-quantum signatures on liquidity transfers with Banca d'Italia, Banque de France, the Bundesbank, Nexi-Colt and Swift: it works, but "test results reveal significant performance differences between traditional and post-quantum algorithms."[^68]
+6. **Retire 1024-bit RSA now.** Weis's own assessment puts it within reach of large GPU fleets.[^10]
+
+**Crypto-agility in one method.** `code/Agility.java` signs a release hash through one `sign`/`verify` path; only the algorithm name changes.
+
+```java
+// excerpt from code/Agility.java
+Alg[] algs = {
+    new Alg("RSA", "SHA256withRSA", "2048"),
+    new Alg("EC", "SHA256withECDSAinP1363Format", "secp256r1"),
+    new Alg("Ed25519", "Ed25519", null),
+    new Alg("ML-DSA", "ML-DSA", "ML-DSA-65"),
+};
+static byte[] sign(String alg, PrivateKey k, byte[] m) throws Exception {
+    Signature s = Signature.getInstance(alg); s.initSign(k); s.update(m); return s.sign();
+}
+```
+
+Real output:
+
+```text
+algorithm                      pub(DER)  signature   valid
+SHA256withRSA                       294        256    true
+SHA256withECDSAinP1363Format         91         64    true
+Ed25519                              44         64    true
+ML-DSA                             1974       3309    true
+```
+
+**Keys from the command line.** From JEP 496 and 497 (JDK 24+). ML-KEM cannot sign, so its certificate is signed by the EC key created first:[^61]
+
+```text
+keytool -keystore ks -storepass changeit -genkeypair -alias ec -keyalg ec -dname CN=ec -ext bc
+keytool -keystore ks -storepass changeit -genkeypair -alias mlkem -keyalg ML-KEM -groupname ML-KEM-768 -dname CN=ML-KEM -signer ec
+keytool -keystore ks -storepass changeit -genkeypair -alias mldsa -keyalg ML-DSA -groupname ML-DSA-65 -dname CN=ML-DSA
+```
+
+From the OpenSSL 3.5 man pages (not run here; our local OpenSSL is 3.0.2, which has no PQC):[^60]
+
+```text
+openssl genpkey -provparam ml-kem.retain_seed=no -algorithm ml-kem-768 -out priv-only.pem
+openssl genpkey -provparam ml-dsa.retain_seed=no -algorithm ml-dsa-65 -out priv-only.pem
+```
+
+Go 1.24+, lines from the `crypto/mlkem` package example (Alice's and Bob's sides are separate functions there; not run here):[^63]
+
+```go
+dk, err := mlkem.GenerateKey768()               // Alice
+encapsulationKey := dk.EncapsulationKey().Bytes()
+ek, err := mlkem.NewEncapsulationKey768(encapsulationKey) // Bob
+sharedSecret, ciphertext := ek.Encapsulate()
+aliceSecret, err := dk.Decapsulate(ciphertext) // Alice
+```
+
+**The deadlines.**
+
+<RsaDeadlines />
+
+All CONFIRMED: the EU dates from the European Commission;[^66] the UK dates from the NCSC;[^67] Cloudflare's 2029 target from its roadmap;[^52] the NIST and US dates from NIST IR 8547, which cites the US ones;[^12] and the G7 Cyber Expert Group's non-binding 2030-32 target from its statement.[^70]
+
+This is general information about technology, not financial or investment advice.
+
+[^1]: W. Diffie, M. Hellman, "New Directions in Cryptography", IEEE Trans. Information Theory IT-22(6), Nov 1976. https://ee.stanford.edu/~hellman/publications/24.pdf
+[^2]: R. Rivest, A. Shamir, L. Adleman, "A Method for Obtaining Digital Signatures and Public-Key Cryptosystems". https://people.csail.mit.edu/rivest/Rsapaper.pdf
+[^3]: John D. Cook, "Martin Gardner's RSA", 5 Aug 2025. https://www.johndcook.com/blog/2025/08/05/martin-gardners-rsa/
+[^4]: Wikipedia, "RSA numbers". https://en.wikipedia.org/wiki/RSA_numbers
+[^5]: Bruce Schneier, "The Secret Story of Non-Secret Encryption", 1998, https://www.schneier.com/essays/archives/1998/04/the_secret_story_of.html ; GCHQ, James Ellis, https://www.gchq.gov.uk/person/james-ellis ; NSA biography, https://nsa.gov/Press-Room/Digital-Media-Center/Biographies/Biography-View-Page/Article/3006218/clifford-cocks-james-ellis-and-malcolm-williamson
+[^5a]: HPCwire, "RSA releases crypto patent ahead of schedule", 8 Sep 2000, https://www.hpcwire.com/2000/09/08/rsa-releases-crypto-patent-ahead-of-schedule/ ; IETF IPR 195, https://datatracker.ietf.org/ipr/195/history/
+[^6]: N. Koblitz, Math. of Computation 48 (1987), https://doi.org/10.2307/2007884 ; V. Miller, CRYPTO '85, https://www.doi.org/10.1007/3-540-39799-X_31
+[^7]: Paul Zimmermann, factoring records. https://members.loria.fr/PZimmermann/records/factor.html
+[^8]: RSA-250 announcement, 28 Feb 2020. https://caramba.loria.fr/rsa250.txt
+[^9]: Cognition, "Factoring RSA-260". https://cognition.com/blog/factoring-rsa-260
+[^10]: Stephen Weis, "RSA-896". https://saweis.net/posts/rsa-896.html (factors checkable, per https://postquantum.com/security-pqc/rsa-896-factored-claude-gpus/)
+[^11]: NIST SP 800-57 Part 1 Rev. 5, Tables 2 and 4. https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-57pt1r5.pdf
+[^12]: NIST IR 8547 (final, 27 Oct 2026). https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf ; landing page https://csrc.nist.gov/pubs/ir/8547/final
+[^13]: Google, "HTTPS by default", Oct 2025. https://blog.google/security/https-by-defau/
+[^14]: Let's Encrypt, "10 years", 9 Dec 2025. https://letsencrypt.org/2025/12/09/10-years.html
+[^15]: EMVCo newsletter Q2 2026. https://www.emvco.com/news/emvco-newsletter-q2-2026/
+[^16]: EMVCo, ECC General FAQ. https://www.emvco.com/wp-content/uploads/2022/10/ECC-General-FAQ.pdf
+[^17]: Swift, Hardware Security Module. https://swift.com/products/hardware-security-module
+[^17a]: Banco Central do Brasil, Informe SPI 007/2026, https://bcb.gov.br/content/estabilidadefinanceira/informesspi/InformeSPI-007-2026.pdf ; Manual de Segurança PIX, https://www.bcb.gov.br/content/estabilidadefinanceira/cedsfn/Manual_de_Seguranca_PIX.pdf
+[^18]: CISA, NSA, NIST, "Quantum-Readiness: Migration to Post-Quantum Cryptography", Aug 2023. https://www.nccoe.nist.gov/sites/default/files/2023-08/quantum-readiness-fact-sheet.pdf
+[^19]: UK NCSC, "Next steps in preparing for post-quantum cryptography". https://www.ncsc.gov.uk/whitepaper/next-steps-preparing-for-post-quantum-cryptography
+[^20]: CoinDesk, 29 Nov 2026. https://www.coindesk.com/tech/2026/11/29/top-cryptographers-form-review-group-as-rumors-swirl-over-ai-breakthroughs-in-encryption
+[^21]: hacked.com, https://hacked.com/news/musk-ai-rsa-2048-encryption-rumor/ ; the reply: https://x.com/elonmusk/status/2127095392907248028
+[^22]: ddhigh, "AI did not break RSA", 1 Dec 2026. https://www.ddhigh.com/en/2026/12/01/ai-did-not-break-rsa/
+[^23]: Scott Aaronson, 27 Nov 2026. https://scottaaronson.blog/?p=10387
+[^24]: CIRG, Statement 1, 30 Nov 2026. https://cirg.org/statements/1/
+[^24a]: The Block, 29 Nov 2026. https://theblock.co/news/ecosystems/2026-11-29-leading-cryptography-researchers-launch-group-for-disclosing-cryptographic-breaks-447622
+[^25]: Fortune, 1 Dec 2026. https://fortune.com/2026/12/01/elon-musk-rsa-encryption-rumor-anthropic-claude-post-quantum-lattice-cryptography/
+[^26]: Anthropic, formal-math/lattices, https://github.com/anthropics/formal-math/tree/main/lattices ; https://x.com/AnthropicAI/status/2127538548119339339
+[^27]: C. P. Schnorr, ePrint 2021/232. https://eprint.iacr.org/2021/232
+[^28]: Bruce Schneier, "No, RSA Is Not Broken", Mar 2021. https://www.schneier.com/blog/archives/2021/03/no-rsa-is-not-broken.html ; Khattar & Yosri, https://arxiv.org/abs/2307.09651
+[^29]: Yan et al., arXiv 2212.12372. https://arxiv.org/abs/2212.12372
+[^30]: Scott Aaronson, "Cargo Cult Quantum Factoring", 4 Jan 2023. https://scottaaronson.blog/?p=6957
+[^31]: TechTarget, Oct 2024. https://www.techtarget.com/searchsecurity/news/366613737/Experts-slam-Chinese-research-on-quantum-encryption-attack
+[^32]: C. Gidney, arXiv 2505.15917, May 2025. https://arxiv.org/abs/2505.15917
+[^33]: C. Gidney, M. Ekerå, arXiv 1905.09749. https://arxiv.org/abs/1905.09749
+[^34]: The Quantum Insider, 31 Mar 2026. https://thequantuminsider.com/2026/03/31/q-day-just-got-closer-three-papers-in-three-months-are-rewriting-the-quantum-threat-timeline/
+[^35]: arXiv 2610.37839, Oct 2026. https://arxiv.org/abs/2610.37839
+[^36]: Craig Gidney's blog, 30 Aug 2025. https://algassert.com/post/2500
+[^37]: Global Risk Institute / evolutionQ, Quantum Threat Timeline Report 2025, published 9 Mar 2026. https://globalriskinstitute.org/publication/quantum-threat-timeline-report-2025b/
+[^38]: GRI, Quantum Threat Timeline Report 2024, executive summary. https://globalriskinstitute.org/mp-files/quantum-threat-timeline-report-2024-executive-summary.pdf
+[^39]: The Block on Project Eleven, 6 May 2026, https://www.theblock.co/news/ecosystems/2026-05-06-project-eleven-warns-quantum-moment-all-at-once-q-day-early-2030-400274 ; Forklog on Chaincode Labs, https://forklog.com/en/chaincode-labs-sizes-up-the-quantum-threat-to-bitcoin/
+[^39a]: Bitcoin Wiki, ECDSA. https://en.bitcoin.it/wiki/ECDSA
+[^40]: Google, "Meet Willow, our state-of-the-art quantum chip", 9 Dec 2024. https://blog.google/technology/research/google-willow-quantum-chip/
+[^41]: Quantum Zeitgeist. https://quantumzeitgeist.com/top-superconducting-quantum-computing-companies/
+[^41a]: ScienceDaily, 23 Nov 2026. https://www.sciencedaily.com/releases/2026/11/261123231244.htm
+[^41b]: Caltech, Sept 2025, 6,100-qubit tweezer array. https://www.pma.caltech.edu/news/caltech-team-sets-record-with-6100-qubit-array
+[^42]: NIST, PQC standardization, https://csrc.nist.gov/projects/post-quantum-cryptography/post-quantum-cryptography-standardization ; NIST news, 13 Aug 2024, https://www.nist.gov/news-events/news/2024/08/nist-releases-first-3-finalized-post-quantum-encryption-standards
+[^43]: FIPS 203. https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.203.pdf
+[^44]: FIPS 204, Table 2. https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf
+[^45]: FIPS 205. https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.205.pdf
+[^46]: W. Castryck, T. Decru, ePrint 2022/975. https://eprint.iacr.org/2022/975
+[^47]: W. Beullens, ePrint 2022/214. https://eprint.iacr.org/2022/214
+[^48]: NIST, HQC selection, 11 Mar 2025. https://www.nist.gov/news-events/news/2025/03/nist-selects-hqc-fifth-algorithm-post-quantum-encryption
+[^49]: Cloudflare Radar 2023 Year in Review. https://blog.cloudflare.com/radar-2023-year-in-review/
+[^50]: Cloudflare Radar 2024 Year in Review. https://blog.cloudflare.com/radar-2024-year-in-review/
+[^51]: Cloudflare Radar 2025 Year in Review. https://blog.cloudflare.com/radar-2025-year-in-review/
+[^52]: Cloudflare, post-quantum roadmap, 7 Apr 2026. https://blog.cloudflare.com/post-quantum-roadmap/
+[^53]: Cloudflare, "The state of the post-quantum Internet" (2024). https://blog.cloudflare.com/pq-2024/
+[^54]: RFC 10024, https://www.rfc-editor.org/rfc/rfc10024 ; draft-ietf-tls-ecdhe-mlkem-05, https://www.ietf.org/archive/id/draft-ietf-tls-ecdhe-mlkem-05.xml
+[^55]: Apple Support 122756. https://support.apple.com/en-gb/122756
+[^56]: Apple Security Research, iMessage PQ3. https://security.apple.com/blog/imessage-pq3/
+[^57]: Signal, PQXDH. https://signal.org/blog/pqxdh/
+[^58]: Signal, SPQR. https://signal.org/blog/spqr/
+[^59]: OpenSSH release notes. https://www.openssh.org/releasenotes.html
+[^60]: OpenSSL 3.5 release notes. https://openssl-library.org/news/openssl-3.5-notes/
+[^61]: JEP 496, https://openjdk.org/jeps/496 ; JEP 497, https://openjdk.org/jeps/497
+[^62]: JEP 527. https://openjdk.org/jeps/527
+[^63]: Go 1.24 release notes. https://go.dev/doc/go1.24
+[^64]: Cloudflare, post-quantum visibility. https://blog.cloudflare.com/post-quantum-visibility/
+[^65]: RFC 9958, "Post-Quantum Cryptography for Engineers". https://www.rfc-editor.org/rfc/rfc9958.html
+[^66]: European Commission, 23 Jun 2025. https://digital-strategy.ec.europa.eu/en/news/eu-reinforces-its-cybersecurity-post-quantum-cryptography
+[^67]: UK NCSC, PQC migration timelines. https://www.ncsc.gov.uk/guidance/pqc-migration-timelines
+[^68]: BIS, Project Leap phase 2, 11 Dec 2025. https://www.bis.org/publ/othp107.htm
+[^69]: Europol, Quantum Safe Financial Forum, 7 Feb 2025. https://europol.europa.eu/media-press/newsroom/news/call-for-action-urgent-plan-needed-to-transition-to-post-quantum-cryptography-together
+[^70]: G7 Cyber Expert Group statement, Jan 2026. https://www.gov.uk/government/publications/advancing-a-coordinated-roadmap-for-the-transition-to-post-quantum-cryptography-in-the-financial-sector/g7-cyber-expert-group-statement-on-advancing-a-coordinated-roadmap-for-the-transition-to-post-quantum-cryptography-in-the-financial-sector-january-20
+[^71]: FS-ISAC, crypto-agility guidance, 8 Oct 2024. https://www.fsisac.com/newsroom/fsisac-guidance-urges-financial-firms-to-implement-crypto-agility-as-a-key-defense-against-quantum-computing-threats
+[^72]: BIS Paper 158, Jul 2025. https://www.bis.org/publ/bppdf/bispap158.htm
+[^73]: arXiv 2611.10202 (GNFS complexity). https://arxiv.org/abs/2611.10202
+[^74]: Google Security Blog, "A new path for Kyber on the web", Sep 2024. https://security.googleblog.com/2024/09/a-new-path-for-kyber-on-web.html
+[^75]: Cloudflare, "The state of the post-quantum Internet in 2025". https://blog.cloudflare.com/pq-2025/
