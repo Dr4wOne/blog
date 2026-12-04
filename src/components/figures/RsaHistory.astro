@@ -1,0 +1,41 @@
+---
+import Figure from './Figure.astro'
+
+// Research file A "G6" (history) + NIST IR 8547 (deadlines). Dates as in the issue 13 text and footnotes.
+const pins = [
+  { when: '1973', what: 'Cocks at GCHQ finds the idea, kept secret', muted: true },
+  { when: '1976', what: 'Diffie and Hellman: public-key cryptography' },
+  { when: '1977', what: 'RSA; Gardner’s column and a $100 challenge' },
+  { when: '1983', what: 'RSA patent granted' },
+  { when: '1985', what: 'Elliptic-curve cryptography proposed' },
+  { when: '1994', what: 'RSA-129 factored by about 600 volunteers' },
+  { when: '1997', what: 'GCHQ discloses the 1973 work' },
+  { when: '2000', what: 'RSA patent released to the public domain' },
+  { when: '2009', what: 'RSA-768 factored' },
+  { when: '2020', what: 'RSA-250 factored' },
+  { when: 'Sep 2026', what: 'RSA-260 and RSA-896 factored on GPUs' },
+  { when: 'Oct 2026', what: 'NIST IR 8547 final: the migration plan' },
+  { when: '2030', what: 'NIST: RSA and elliptic curves deprecated' },
+  { when: '2035', what: 'NIST: RSA and elliptic curves disallowed', last: true },
+]
+---
+
+<Figure caption="Fifty years of RSA, from a classified idea in 1973 to the dates when NIST stops allowing it. The 1973 pin is grey because nobody outside GCHQ knew about it until 1997.">
+  <svg viewBox="0 0 420 404" role="img" aria-labelledby="f-rsahist-t f-rsahist-d">
+    <title id="f-rsahist-t">RSA timeline, 1973 to 2035</title>
+    <desc id="f-rsahist-d">A vertical timeline. 1973: Clifford Cocks at GCHQ devises the idea, kept classified. 1976: Diffie and Hellman publish public-key cryptography. 1977: RSA, shown to the public in Martin Gardner's column with a 100 dollar challenge. 1983: RSA patent granted. 1985: elliptic-curve cryptography proposed. 1994: RSA-129 factored by about 600 volunteers. 1997: GCHQ discloses the 1973 work. 2000: the RSA patent is released to the public domain. 2009: RSA-768 factored. 2020: RSA-250 factored. September 2026: RSA-260 and RSA-896 factored on GPUs. October 2026: NIST IR 8547 final. 2030: NIST deprecates RSA and elliptic curves. 2035: NIST disallows them.</desc>
+    <path d="M10 10 V374" class="wire" />
+    {
+      pins.map((p, i) => {
+        const y = i * 28 + 10
+        return (
+          <g>
+            <circle cx="10" cy={y} r={p.last ? 7 : 5} class={p.last ? 'dot-accent' : p.muted ? 'box-ground' : 'dot'} />
+            <text x="28" y={y + 5} class={`t-strong${p.last ? ' t-accent' : ''}${p.muted ? ' t-muted' : ''}`}>{p.when}</text>
+            <text x="100" y={y + 5} class={`t-small${p.muted ? ' t-muted' : ''}`}>{p.what}</text>
+          </g>
+        )
+      })
+    }
+  </svg>
+</Figure>

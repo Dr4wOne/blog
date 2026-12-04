@@ -1,0 +1,47 @@
+---
+import Figure from './Figure.astro'
+
+// Physical qubits estimated to factor RSA-2048 (research B "Graph A"). Log scale; no trend line on purpose:
+// the 2026 points rest on different hardware assumptions (hollow).
+const rows = [
+  { when: '2019', who: 'surface code, 0.1% error', v: 20_000_000, text: '20 million · 8 hours' },
+  { when: '2025', who: 'surface code, 0.1% error', v: 1_000_000, text: '< 1 million · < 1 week' },
+  { when: 'Feb 2026', who: 'qLDPC; simulation only', v: 100_000, text: '< 100,000', hollow: true },
+  {
+    when: 'Oct 2026',
+    who: 'cat qubits; bit-flips assumed away',
+    v: 22_593,
+    text: '22,593 · 3.14 days',
+    hollow: true,
+  },
+]
+const X0 = 168
+const W = 150
+const x = (v: number) => X0 + ((Math.log10(v) - 4) / 4) * W
+---
+
+<Figure caption="Published estimates of the physical qubits needed to break RSA-2048, on a scale where each grid line is ten times more. Filled points use today's standard error-correction assumptions; hollow points assume hardware not yet shown in a lab, so they are not a trend.">
+  <svg viewBox="0 0 440 254" role="img" aria-labelledby="f-rsaqest-t f-rsaqest-d">
+    <title id="f-rsaqest-t">Estimates of qubits needed to break RSA-2048 keep falling</title>
+    <desc id="f-rsaqest-d">Dot chart on a logarithmic scale. 2019, Gidney and Ekerå, surface code with 0.1 percent error: 20 million noisy qubits, 8 hours. 2025, Gidney, same assumptions: under 1 million noisy qubits, under a week. February 2026, qLDPC codes with non-local links, validated only in simulation: under 100,000 qubits. October 2026, cat qubits with bit-flips assumed suppressed: 22,593 qubits, 3.14 days. The 2026 points use different hardware assumptions.</desc>
+    {[4, 5, 6, 7, 8].map((p) => (
+      <g>
+        <path d={`M${X0 + ((p - 4) / 4) * W} 4 V222`} class="wire dash" style="stroke-width:1;opacity:.5" />
+        <text x={X0 + ((p - 4) / 4) * W} y="240" text-anchor="middle" class="t-small t-muted">10^{p}</text>
+      </g>
+    ))}
+    {
+      rows.map((r, i) => {
+        const y = 26 + i * 52
+        return (
+          <g>
+            <text x="0" y={y} class="t-strong">{r.when}</text>
+            <text x="0" y={y + 18} class="t-small t-muted">{r.who}</text>
+            <circle cx={x(r.v)} cy={y - 4} r="7" class={r.hollow ? 'box-ground' : 'dot-accent'} />
+            <text x={x(r.v) + 12} y={y} class="t-small t-mono">{r.text}</text>
+          </g>
+        )
+      })
+    }
+  </svg>
+</Figure>

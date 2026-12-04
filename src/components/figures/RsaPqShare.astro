@@ -1,0 +1,47 @@
+---
+import Figure from './Figure.astro'
+
+// Post-quantum share of Cloudflare traffic (research C "Graph data 2", verified points only).
+// The denominator changes between Cloudflare posts, so each bar names what it counts.
+const pts = [
+  { when: 'Nov 2023', v: 1.7, text: '1.7%', of: 'TLS 1.3' },
+  { when: 'May 2024', v: 12, text: '~12%', of: 'requests' },
+  { when: 'Nov 2024', v: 13, text: '13%', of: 'TLS 1.3' },
+  { when: 'Jan 2025', v: 29, text: '29%', of: 'traffic' },
+  { when: 'Dec 2025', v: 52, text: '52%', of: 'human' },
+  { when: 'Apr 2026', v: 65, text: '> 65%', of: 'human', hi: true },
+]
+const BASE = 220
+const H = 190
+const step = 64
+const X0 = 30
+---
+
+<Figure caption="Share of Cloudflare traffic using post-quantum key exchange. Each bar names what Cloudflare counted that time, so read it as a direction, not one clean series. Chrome 124 turned hybrid key exchange on by default in April 2024.">
+  <svg viewBox="0 0 420 268" role="img" aria-labelledby="f-rsapq-t f-rsapq-d">
+    <title id="f-rsapq-t">Post-quantum encryption went from rare to most traffic</title>
+    <desc id="f-rsapq-d">Column chart. End of November 2023: 1.7 percent of TLS 1.3 traffic. Mid-May 2024, after Chrome 124 turned it on: about 12 percent of requests. End of November 2024: 13 percent of TLS 1.3 traffic. January 2025: 29 percent of traffic. Early December 2025: 52 percent of human traffic. April 2026: over 65 percent of human traffic.</desc>
+    {[0, 25, 50, 75].map((p) => (
+      <g>
+        <path d={`M${X0 - 4} ${BASE - (p / 100) * H} H410`} class="wire dash" style="stroke-width:1;opacity:.5" />
+        <text x={X0 - 8} y={BASE - (p / 100) * H + 4} text-anchor="end" class="t-small t-muted">{p}</text>
+      </g>
+    ))}
+    <path d={`M${X0 + step * 0.5 + 18} 12 V${BASE}`} class="wire-accent dash" />
+    <text x={X0 + step * 0.5 + 24} y="22" class="t-small t-accent">Chrome 124</text>
+    {
+      pts.map((p, i) => {
+        const bx = X0 + 8 + i * step
+        const h = Math.max((p.v / 100) * H, 2)
+        return (
+          <g>
+            <rect x={bx} y={BASE - h} width="40" height={h} class={p.hi ? 'box-accent' : 'bar'} />
+            <text x={bx + 20} y={BASE - h - 6} text-anchor="middle" class={`t-small t-mono${p.hi ? ' t-strong' : ''}`}>{p.text}</text>
+            <text x={bx + 20} y={BASE + 18} text-anchor="middle" class="t-small">{p.when}</text>
+            <text x={bx + 20} y={BASE + 34} text-anchor="middle" class="t-small t-muted">{p.of}</text>
+          </g>
+        )
+      })
+    }
+  </svg>
+</Figure>

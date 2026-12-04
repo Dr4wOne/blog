@@ -1,0 +1,41 @@
+---
+import Figure from './Figure.astro'
+
+// NIST SP 800-57 Part 1 Rev. 5, Table 2: comparable strengths. ECC bar = the lower end of the range.
+const rows = [
+  { bits: 80, sym: '2TDEA', rsa: 1024, ecc: 160, eccText: '160–223' },
+  { bits: 112, sym: '3TDEA', rsa: 2048, ecc: 224, eccText: '224–255', hi: true },
+  { bits: 128, sym: 'AES-128', rsa: 3072, ecc: 256, eccText: '256–383' },
+  { bits: 192, sym: 'AES-192', rsa: 7680, ecc: 384, eccText: '384–511' },
+  { bits: 256, sym: 'AES-256', rsa: 15360, ecc: 512, eccText: '512+' },
+]
+const X0 = 104
+const W = 230
+const x = (v: number) => X0 + (v / 15360) * W
+---
+
+<Figure caption="Key length needed for the same security, from NIST SP 800-57. RSA keys grow much faster than elliptic-curve keys. RSA-2048 (highlighted) gives 112 security bits, which NIST rates acceptable through 2030.">
+  <svg viewBox="0 0 420 268" role="img" aria-labelledby="f-rsabits-t f-rsabits-d">
+    <title id="f-rsabits-t">RSA key size versus elliptic-curve key size for each security level</title>
+    <desc id="f-rsabits-d">Bar chart, key length in bits. 80 security bits, like 2TDEA: RSA 1024, elliptic curve 160 to 223. 112 security bits, like 3TDEA: RSA 2048, elliptic curve 224 to 255. 128 security bits, like AES-128: RSA 3072, elliptic curve 256 to 383. 192 security bits, like AES-192: RSA 7680, elliptic curve 384 to 511. 256 security bits, like AES-256: RSA 15360, elliptic curve 512 or more.</desc>
+    <rect x={X0} y="2" width="12" height="10" class="bar" />
+    <text x={X0 + 18} y="11" class="t-small">RSA modulus</text>
+    <rect x={X0 + 110} y="2" width="12" height="10" class="box-ground" />
+    <text x={X0 + 128} y="11" class="t-small">elliptic-curve key</text>
+    {
+      rows.map((r, i) => {
+        const y = 26 + i * 48
+        return (
+          <g>
+            <text x={X0 - 10} y={y + 12} text-anchor="end" class={`t-strong${r.hi ? ' t-accent' : ''}`}>{r.bits} bits</text>
+            <text x={X0 - 10} y={y + 28} text-anchor="end" class="t-small t-muted">{r.sym}</text>
+            <rect x={X0} y={y} width={x(r.rsa) - X0} height="14" class={r.hi ? 'box-accent' : 'bar'} />
+            <text x={x(r.rsa) + 6} y={y + 12} class="t-small t-mono">RSA {r.rsa.toLocaleString('en-US')}</text>
+            <rect x={X0} y={y + 18} width={Math.max(x(r.ecc) - X0, 3)} height="14" class="box-ground" />
+            <text x={x(r.ecc) + 8} y={y + 30} class="t-small t-mono">ECC {r.eccText}</text>
+          </g>
+        )
+      })
+    }
+  </svg>
+</Figure>

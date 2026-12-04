@@ -1,0 +1,52 @@
+---
+import Figure from './Figure.astro'
+
+// Global Risk Institute expert survey: chance of a code-breaking quantum computer, pessimistic to optimistic.
+// 2025 edition (26 experts, published Mar 2026) and 2024 edition (32 experts). Missing cells are "not found".
+const rows = [
+  { h: '5 years', a: [5, 14], b: null },
+  { h: '10 years', a: [19, 34], b: [28, 49] },
+  { h: '15 years', a: [39, 62], b: [51, 70] },
+  { h: '20 years', a: [60, 82], b: null },
+] as const
+const X0 = 76
+const W = 280
+const x = (v: number) => X0 + (v / 100) * W
+---
+
+<Figure caption="Expert odds of a quantum computer that can break RSA-2048, by horizon. Each bar runs from the pessimistic to the optimistic reading of the survey. The 2025 edition (coloured) is higher than 2024 (grey) at both horizons where we found both.">
+  <svg viewBox="0 0 420 252" role="img" aria-labelledby="f-rsaodds-t f-rsaodds-d">
+    <title id="f-rsaodds-t">Expert odds of a code-breaking quantum computer</title>
+    <desc id="f-rsaodds-d">Range bars, percent chance. Within 5 years: 2024 edition 5 to 14 percent; 2025 edition not found. Within 10 years: 2024 edition 19 to 34 percent; 2025 edition 28 to 49 percent. Within 15 years: 2024 edition 39 to 62 percent; 2025 edition 51 to 70 percent. Within 20 years: 2024 edition 60 to 82 percent; 2025 edition not found.</desc>
+    <rect x={X0} y="2" width="12" height="10" class="bar" />
+    <text x={X0 + 18} y="11" class="t-small">2024 survey</text>
+    <rect x={X0 + 110} y="2" width="12" height="10" class="box-accent" />
+    <text x={X0 + 128} y="11" class="t-small">2025 survey</text>
+    {[0, 25, 50, 75, 100].map((p) => (
+      <g>
+        <path d={`M${x(p)} 24 V222`} class="wire dash" style="stroke-width:1;opacity:.5" />
+        <text x={x(p)} y="240" text-anchor="middle" class="t-small t-muted">{p}%</text>
+      </g>
+    ))}
+    {
+      rows.map((r, i) => {
+        const y = 32 + i * 48
+        return (
+          <g>
+            <text x={X0 - 8} y={y + 18} text-anchor="end" class="t-small t-strong">{r.h}</text>
+            <rect x={x(r.a[0])} y={y} width={x(r.a[1]) - x(r.a[0])} height="14" class="bar" />
+            <text x={x(r.a[1]) + 6} y={y + 11} class="t-small t-mono">{r.a[0]}–{r.a[1]}%</text>
+            {r.b ? (
+              <g>
+                <rect x={x(r.b[0])} y={y + 18} width={x(r.b[1]) - x(r.b[0])} height="14" class="box-accent" />
+                <text x={x(r.b[1]) + 6} y={y + 29} class="t-small t-mono t-strong">{r.b[0]}–{r.b[1]}%</text>
+              </g>
+            ) : (
+              <text x={X0 + 4} y={y + 29} class="t-small t-muted">2025: not found</text>
+            )}
+          </g>
+        )
+      })
+    }
+  </svg>
+</Figure>

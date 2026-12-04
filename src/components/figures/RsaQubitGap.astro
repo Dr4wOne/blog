@@ -1,0 +1,46 @@
+---
+import Figure from './Figure.astro'
+
+// Have vs need, physical qubits, log scale (research B "Graph C"): Willow, Condor, Caltech array, Gidney 2025.
+const rows = [
+  { label: 'Google Willow', when: '2024', v: 105, text: '105' },
+  { label: 'IBM Condor', when: '2023', v: 1121, text: '1,121' },
+  { label: 'Caltech atom array', when: '2025', v: 6100, text: '6,100 atoms', open: true },
+  {
+    label: 'Needed for RSA-2048',
+    when: '2025 estimate',
+    v: 1_000_000,
+    text: '< 1,000,000',
+    hi: true,
+  },
+]
+const X0 = 140
+const W = 210
+const x = (v: number) => X0 + (Math.log10(v) / 6) * W
+---
+
+<Figure caption="Qubits built versus qubits needed, on a scale where each grid line is ten times more. The gap is two to four factors of ten. The Caltech array holds 6,100 atoms but is not yet a working computer at that size.">
+  <svg viewBox="0 0 440 238" role="img" aria-labelledby="f-rsagap-t f-rsagap-d">
+    <title id="f-rsagap-t">The machines we have are far from the machine we would need</title>
+    <desc id="f-rsagap-d">Bar chart on a logarithmic scale of physical qubits. Google Willow, 2024: 105. IBM Condor, 2023: 1,121, the single-chip record. Caltech's atom array, 2025: 6,100 atoms, not yet a working computer at that size. Needed to break RSA-2048, 2025 estimate: under 1,000,000.</desc>
+    {[0, 2, 4, 6].map((p) => (
+      <g>
+        <path d={`M${X0 + (p / 6) * W} 4 V206`} class="wire dash" style="stroke-width:1;opacity:.5" />
+        <text x={X0 + (p / 6) * W} y="224" text-anchor="middle" class="t-small t-muted">{p === 0 ? '1' : `10^${p}`}</text>
+      </g>
+    ))}
+    {
+      rows.map((r, i) => {
+        const y = 14 + i * 50
+        return (
+          <g>
+            <text x={X0 - 8} y={y + 10} text-anchor="end" class={`t-small t-strong${r.hi ? ' t-accent' : ''}`}>{r.label}</text>
+            <text x={X0 - 8} y={y + 26} text-anchor="end" class="t-small t-muted">{r.when}</text>
+            <rect x={X0} y={y} width={x(r.v) - X0} height="20" class={r.hi ? 'box-accent' : r.open ? 'box-ground dash' : 'bar'} />
+            <text x={x(r.v) + 6} y={y + 15} class="t-small t-mono">{r.text}</text>
+          </g>
+        )
+      })
+    }
+  </svg>
+</Figure>

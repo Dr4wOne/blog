@@ -1,0 +1,40 @@
+---
+import Figure from './Figure.astro'
+
+// Research file B §1: how the "AI broke RSA" rumour grew and ended, 15 Nov to 1 Dec 2026.
+const pins = [
+  { when: '~15 Nov', tag: 'RUMOUR', what: 'Posts say AI labs broke cryptography' },
+  {
+    when: '27 Nov',
+    tag: 'CONFIRMED',
+    what: 'Aaronson: a theory result is coming, no imminent danger',
+  },
+  { when: '28 Nov', tag: 'RUMOUR', what: 'Post on X: a lab may have cracked RSA-2048' },
+  { when: '28 Nov', tag: 'REPORTED', what: 'Coinbase: no practical break of any major chain' },
+  { when: '29 Nov', tag: 'CONFIRMED', what: 'Musk replies: “I’ve heard this from a few people.”' },
+  { when: '30 Nov', tag: 'REPORTED', what: 'Anthropic’s lattice papers; CIRG assesses them' },
+  { when: '1 Dec', tag: 'DEBUNKED', what: '“AI did not break RSA”: no paper, no key', last: true },
+]
+---
+
+<Figure caption="Seventeen days of the RSA-2048 rumour. Every step is labelled with how we know it; the last step is the debunk. “CONFIRMED” on Musk's line means only that the reply exists.">
+  <svg viewBox="0 0 420 372" role="img" aria-labelledby="f-rsarumour-t f-rsarumour-d">
+    <title id="f-rsarumour-t">The rumour, day by day</title>
+    <desc id="f-rsarumour-d">A vertical timeline of November and December 2026. Around 15 November, rumour: posts say AI labs broke cryptography. 27 November, confirmed: Scott Aaronson says a theoretical result is coming that will not lead to imminent danger. 28 November, rumour: a post on X says a leading lab may have cracked RSA-2048. 28 November, reported: Coinbase says there is no practical break of any major blockchain's signature scheme. 29 November: Elon Musk replies "I've heard this from a few people"; the reply is confirmed to exist. 30 November, reported: Anthropic publishes four lattice papers and the CIRG review group assesses them. 1 December, debunked: AI did not break RSA; there is no paper and no factored key.</desc>
+    <path d="M10 10 V330" class="wire" />
+    {
+      pins.map((p, i) => {
+        const y = i * 52 + 10
+        return (
+          <g>
+            <circle cx="10" cy={y} r={p.last ? 7 : 5} class={p.last ? 'dot-accent' : 'dot'} />
+            <text x="28" y={y + 5} class="t-strong">
+              {p.when} <tspan class={`t-small${p.last ? ' t-accent' : ' t-muted'}`}>· {p.tag}</tspan>
+            </text>
+            <text x="28" y={y + 25} class="t-small">{p.what}</text>
+          </g>
+        )
+      })
+    }
+  </svg>
+</Figure>

@@ -1,0 +1,58 @@
+---
+import Figure from './Figure.astro'
+
+// Steps to factor n = p × q: code/FactorClock.java (seed 42), output code/FactorClock.out.txt. Log scale.
+const rows = [
+  { bits: 16, trial: 136, rho: 17 },
+  { bits: 24, trial: 3108, rho: 72 },
+  { bits: 32, trial: 37852, rho: 175 },
+  { bits: 40, trial: 1042042, rho: 906 },
+  { bits: 48, trial: 11384052, rho: 2382 },
+  { bits: 56, trial: 204518088, rho: 19935 },
+  { bits: 64, trial: 0, rho: 36006 },
+  { bits: 72, trial: 0, rho: 170134 },
+  { bits: 80, trial: 0, rho: 323632 },
+]
+const X0 = 62
+const W = 270
+const MAX = 9
+const x = (v: number) => X0 + (Math.log10(Math.max(v, 1)) / MAX) * W
+const f = (v: number) => v.toLocaleString('en-US')
+---
+
+<Figure caption="Steps our Java program needed to factor n = p × q, on a scale where each grid line is ten times more. Trial division (grey) was skipped above 56 bits; Pollard's rho (coloured) grows more slowly but still grows. Real output of code/FactorClock.java, the same on every run.">
+  <svg viewBox="0 0 440 352" role="img" aria-labelledby="f-rsaclock-t f-rsaclock-d">
+    <title id="f-rsaclock-t">Steps to factor a number grow fast with its size</title>
+    <desc id="f-rsaclock-d">Bar chart on a logarithmic scale, two methods per size. 16 bits: trial division 136 steps, Pollard's rho 17. 24 bits: 3,108 and 72. 32 bits: 37,852 and 175. 40 bits: 1,042,042 and 906. 48 bits: 11,384,052 and 2,382. 56 bits: 204,518,088 and 19,935. 64 bits: trial skipped, rho 36,006. 72 bits: trial skipped, rho 170,134. 80 bits: trial skipped, rho 323,632.</desc>
+    <rect x={X0} y="2" width="12" height="10" class="bar" />
+    <text x={X0 + 18} y="11" class="t-small">trial division</text>
+    <rect x={X0 + 120} y="2" width="12" height="10" class="box-accent" />
+    <text x={X0 + 138} y="11" class="t-small">Pollard's rho</text>
+    {[0, 3, 6, 9].map((p) => (
+      <g>
+        <path d={`M${X0 + (p / MAX) * W} 22 V320`} class="wire dash" style="stroke-width:1;opacity:.5" />
+        <text x={X0 + (p / MAX) * W} y="338" text-anchor="middle" class="t-small t-muted">{p === 0 ? '1' : `10^${p}`}</text>
+      </g>
+    ))}
+    {
+      rows.map((r, i) => {
+        const y = 28 + i * 32
+        return (
+          <g>
+            <text x={X0 - 8} y={y + 15} text-anchor="end" class="t-small t-strong">{r.bits} bits</text>
+            {r.trial ? (
+              <g>
+                <rect x={X0} y={y} width={x(r.trial) - X0} height="11" class="bar" />
+                <text x={x(r.trial) + 5} y={y + 10} class="t-small t-mono">{f(r.trial)}</text>
+              </g>
+            ) : (
+              <text x={X0 + 4} y={y + 10} class="t-small t-muted">trial skipped</text>
+            )}
+            <rect x={X0} y={y + 14} width={x(r.rho) - X0} height="11" class="box-accent" />
+            <text x={x(r.rho) + 5} y={y + 24} class="t-small t-mono">{f(r.rho)}</text>
+          </g>
+        )
+      })
+    }
+  </svg>
+</Figure>
